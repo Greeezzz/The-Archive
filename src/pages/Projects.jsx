@@ -7,29 +7,39 @@ import './Projects.css';
 
 const deployedProjects = [
   {
-    id: 'gacha-istri',
+    id: 'kaset',
     number: '001',
+    name: 'Kaset',
+    description: 'Landing page dan web app Kaset — platform koleksi & pemutar kaset digital dengan antarmuka interaktif.',
+    tech: ['React', 'Vite', 'CSS'],
+    github: 'https://github.com/Greeezzz/Kaset-E',
+    demo: 'https://kaset.cheloarchive.my.id',
+    color: '#F2DC13',
+    sysRef: 'KASET_001',
+    env: 'PROD_CLOUD',
+  },
+  {
+    id: 'gacha-istri',
+    number: '002',
     name: 'Gacha Legends',
     description: 'Sistem gacha berbasis probabilitas dengan pity system, rarity tier SSR/SR/R, dan koleksi karakter anime. Dibangun murni dari vanilla JS.',
     tech: ['HTML', 'CSS', 'JavaScript'],
     github: 'https://github.com/Greeezzz/Gacha-Istri',
     demo: 'https://greeezzz.github.io/Gacha-Istri/',
-    image: '/projects/gacha.webp',
     color: '#F4B8CC',
-    sysRef: 'GACHA_001',
+    sysRef: 'GACHA_002',
     env: 'PROD_CLOUD',
   },
   {
     id: 'waifu-card',
-    number: '002',
+    number: '003',
     name: 'Waifu Card Battle',
     description: 'Turn-based card battle game dengan karakter anime, sistem DPS/SUB/BUF, battle log real-time, dan AI musuh. Vanilla JS murni.',
     tech: ['HTML', 'CSS', 'JavaScript'],
     github: 'https://github.com/Greeezzz/Waifu-Card',
     demo: 'https://greeezzz.github.io/Waifu-Card/',
-    image: '/projects/turnbase.webp',
     color: '#7091F0',
-    sysRef: 'CARD_002',
+    sysRef: 'CARD_003',
     env: 'PROD_CLOUD',
   },
 ];
@@ -37,24 +47,24 @@ const deployedProjects = [
 const unreleasedProjects = [
   {
     id: 'neera',
-    number: '003',
+    number: '004',
     name: 'Neera',
     description: 'Platform sosial media buatan sendiri karena bosen. Fitur post, follow, feed, dan interaksi antar user.',
     tech: ['Laravel', 'MySQL', 'Blade', 'Tailwind'],
     github: 'https://github.com/Greeezzz/Neera',
     color: '#F4B8CC',
-    sysRef: 'SOCIAL_003',
+    sysRef: 'SOCIAL_004',
     env: 'LOCAL_DEV',
   },
   {
     id: 'parkir-area-51',
-    number: '004',
+    number: '005',
     name: 'Parkir Area 51',
     description: 'Sistem manajemen parkir — originally projek UKK sekolah. Fitur check-in/out kendaraan, laporan, dan manajemen slot.',
     tech: ['Laravel', 'MySQL', 'Blade'],
     github: 'https://github.com/Greeezzz/Parkir-Area-51',
     color: '#7091F0',
-    sysRef: 'PARK_004',
+    sysRef: 'PARK_005',
     env: 'LOCAL_DEV',
   },
 ];
@@ -124,20 +134,28 @@ export default function Projects() {
               <Reveal key={p.id} delay={i * 0.1}>
                 <article className="pcard">
                   <Frame className="pcard__frame" hoverable={false}>
-                    <div className="pcard__image-wrap">
-                      <img
-                        src={p.image}
-                        alt={p.name}
-                        className="pcard__image"
-                        width={1200}
-                        height={674}
+                    <a
+                      href={p.demo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="pcard__preview-wrap"
+                      aria-label={`Buka live preview ${p.name}`}
+                    >
+                      <iframe
+                        src={p.demo}
+                        title={`${p.name} live preview`}
+                        className="pcard__preview"
                         loading="lazy"
-                        decoding="async"
+                        sandbox="allow-scripts allow-same-origin"
+                        tabIndex={-1}
                       />
                       <div className="pcard__badge">
                         <Tag variant="signal">{p.env}</Tag>
                       </div>
-                    </div>
+                      <span className="pcard__preview-hint" aria-hidden="true">
+                        LIVE_PREVIEW &#8599;
+                      </span>
+                    </a>
 
                     <div className="pcard__info">
                       <div className="pcard__meta-bar">

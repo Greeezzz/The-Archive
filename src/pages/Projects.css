@@ -190,23 +190,27 @@
   background: var(--paper-2);
 }
 
-.pcard__image-wrap {
+.pcard__preview-wrap {
   position: relative;
+  display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--paper-3);
+  text-decoration: none;
 }
 
-.pcard__image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.pcard__preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 285.714%;
+  height: 285.714%;
+  border: 0;
   display: block;
-  transition: transform var(--dur-panel) var(--ease-out);
-}
-
-.pcard:hover .pcard__image {
-  transform: scale(1.03);
+  pointer-events: none;
+  transform: scale(0.35);
+  transform-origin: 0 0;
+  background: var(--paper);
 }
 
 .pcard__badge {
@@ -214,6 +218,30 @@
   top: 10px;
   left: 10px;
   z-index: 2;
+}
+
+.pcard__preview-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--dur-micro) var(--ease-snap), transform var(--dur-micro) var(--ease-snap);
+}
+
+.pcard__preview-wrap:hover .pcard__preview-hint,
+.pcard__preview-wrap:focus-visible .pcard__preview-hint {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .pcard__info {

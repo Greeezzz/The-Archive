@@ -3,14 +3,9 @@ import characters from '../data/characters.json';
 import DecodeText from '../components/motion/DecodeText';
 import Reveal from '../components/motion/Reveal';
 import { DashRule, Frame, GhostText } from '../components/lines';
+import { useCopy } from '../lib/copy';
 import './About.css';
 
-const stats = [
-  { label: 'PROJECT', value: 'THE ARCHIVE' },
-  { label: 'DISCIPLINE', value: 'DIGITAL CRAFT' },
-  { label: 'OPERATORS', value: `${characters.length} ACTIVE` },
-  { label: 'CYCLE', value: '2025 – 2026' },
-];
 
 const socials = [
   { label: 'Twitter / X', href: 'https://x.com/reezz47190', tag: 'X' },
@@ -19,6 +14,7 @@ const socials = [
 ];
 
 export default function About() {
+  const c = useCopy();
   const [imgError, setImgError] = useState(false);
 
   return (
@@ -29,13 +25,13 @@ export default function About() {
           <div className="about__top-meta">
             <span className="about__status-label">
               <span className="about__status-dot" aria-hidden="true" />
-              OPERATOR // PERSONNEL_DOSSIER
+              {c.about.status}
             </span>
-            <span>CLEARANCE: LEVEL_05</span>
+            <span>{c.about.clearance}</span>
           </div>
 
           <div className="about__title-block">
-            <span className="about__eyebrow">// LEAD_ARCHITECT</span>
+            <span className="about__eyebrow">{c.about.eyebrow}</span>
             <h1 className="about__title">
               <DecodeText text="CHELO ARUNG S." duration={600} />
             </h1>
@@ -53,7 +49,7 @@ export default function About() {
             <Reveal delay={0.1}>
               <Frame className="about__panel">
                 <div className="about__panel-body">
-                  <span className="about__field-label">// PERSONNEL_MEMO</span>
+                  <span className="about__field-label">{c.about.memo}</span>
                   <p className="about__bio">
                     Anak muda yang cinta bngt sama anime dan ngedit (boong si), trus pengen ngecoba
                     hal baru dngn story telling di design sendiri jir.
@@ -66,7 +62,7 @@ export default function About() {
             </Reveal>
 
             <Reveal delay={0.2} className="about__socials">
-              <span className="about__field-label">// FREQUENCY_CHANNELS</span>
+              <span className="about__field-label">{c.about.channels}</span>
               <div className="about__social-rows">
                 {socials.map((s) => (
                   <a
@@ -108,13 +104,13 @@ export default function About() {
                 </div>
               </Frame>
               <div className="about__caption-bar">
-                <span>OPERATOR // CHELO</span>
-                <span>HANDLE: CHELOKEBAB10K</span>
+                <span>{c.about.caption}</span>
+                <span>{c.about.handle}</span>
               </div>
             </Reveal>
 
             <Reveal delay={0.35} className="about__stats-grid">
-              {stats.map((s) => (
+              {c.about.stats(characters.length).map((s) => (
                 <div className="about__stat-card" key={s.label}>
                   <span className="about__stat-label">{s.label}</span>
                   <span className="about__stat-value">{s.value}</span>

@@ -7,6 +7,7 @@ import ScanLine from './lines/ScanLine';
 import GhostText from './lines/GhostText';
 import DashRule from './lines/DashRule';
 import './StageViewer.css';
+import { useCopy } from '../lib/copy';
 
 const MAX_ZOOM = 4;
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
@@ -32,6 +33,7 @@ export default function StageViewer({
   onPrev,
   onNext,
 }) {
+  const c = useCopy();
   const [imgError, setImgError] = useState(false);
   const [seenEntry, setSeenEntry] = useState(entry);
   const [meta, setMeta] = useState(null);
@@ -235,7 +237,7 @@ export default function StageViewer({
         {/* ── Header row: label + close ── */}
         <div className="stage__top">
           <span className="stage__top-label" id="stage-title">
-            {isOperator ? 'OPERATOR DOSSIER' : 'BANNER RECORD'} // ENTRY-{num}
+            {c.stage.top(isOperator, num)}
           </span>
           <div className="stage__top-actions">
             <button
@@ -284,15 +286,15 @@ export default function StageViewer({
 
             <dl className="stage__fields">
               <div className="stage__field">
-                <dt>//Entry</dt>
+                <dt>{c.stage.fields.entry}</dt>
                 <dd>{num}</dd>
               </div>
               <div className="stage__field">
-                <dt>//Name</dt>
+                <dt>{c.stage.fields.name}</dt>
                 <dd>{title}</dd>
               </div>
               <div className="stage__field">
-                <dt>//Color</dt>
+                <dt>{c.stage.fields.color}</dt>
                 <dd className="stage__color-row">
                   <span
                     className="stage__swatch"
@@ -303,11 +305,11 @@ export default function StageViewer({
                 </dd>
               </div>
               <div className="stage__field">
-                <dt>//Source</dt>
+                <dt>{c.stage.fields.source}</dt>
                 <dd>{dims}</dd>
               </div>
               <div className="stage__field">
-                <dt>//Ratio</dt>
+                <dt>{c.stage.fields.ratio}</dt>
                 <dd>{ratio}</dd>
               </div>
             </dl>
@@ -385,7 +387,7 @@ export default function StageViewer({
             <div className="stage__caption">
               {isOperator ? (
                 <>
-                  <span className="stage__caption-label">// TRANSCRIPT_LOG</span>
+                  <span className="stage__caption-label">{c.stage.transcript}</span>
                   <blockquote className="stage__quote">
                     &ldquo;{entry.quote}&rdquo;
                   </blockquote>
@@ -424,7 +426,7 @@ export default function StageViewer({
         {/* ── Bottom pager ── */}
         <div className="stage__bottom">
           <span className="stage__bottom-meta">
-            {isOperator ? 'OPERATOR_REGISTRY' : 'BANNER_SPEC'} // SEC-01
+            {c.stage.bottom(isOperator)}
           </span>
 
           <div className="stage__pager">

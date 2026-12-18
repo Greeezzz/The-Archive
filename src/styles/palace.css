@@ -1,0 +1,1338 @@
+/* palace.css — the "Palace" theme: a dark gilded salon.
+ *
+ * Loaded after every other sheet. Almost everything reads the shared tokens
+ * (paper / ink / hair / signal), so flipping the tokens below re-colours the
+ * whole site; the rules after them only change what tokens cannot: typefaces'
+ * casing, line ornaments, shapes, and a few hard-coded colours.
+ *
+ * Original ornaments only (inline SVG below), inspired by gilded-frame game UI.
+ */
+
+[data-theme='palace'] {
+  color-scheme: dark;
+
+  /* ── paper: near-black with a violet cast ── */
+  --paper:   #0c0b12;
+  --paper-2: #141221;
+  --paper-3: #1e1a31;
+
+  /* ── ink: warm ivory ── */
+  --ink:      #efe6d3;
+  --ink-2:    #d3cab8;
+  --ink-dim:  #a8a1bf;   /* 7.4:1 on --paper */
+  --ink-mute: #6a6485;   /* decoration only */
+
+  /* ── lines: dim gold, bright gold ── */
+  --hair:    #4a3f2c;
+  --hair-hi: #b79a5e;
+
+  --rail: #07060b;
+
+  /* ── signal: gold; swoosh/glitch accents become violet + gold ── */
+  --signal:     #c9a96a;
+  --signal-ink: #15110a;
+  --lime:       #7a5cf0;
+
+  --glitch-m: #7a5cf0;
+  --glitch-c: #c9a96a;
+  --glitch-g: #efe6d3;
+
+  --alert: #e0655e;
+
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --font-mono:    'Cinzel', 'Cormorant Garamond', serif;
+
+  /* no chamfered corners in this theme */
+  --cut: 0px;
+  --cut-sm: 0px;
+
+  --violet:     #2a1f6b;
+  --violet-hi:  #5b44d6;
+  --ember:      #ff9a55;
+  --silver:     #c9d0e4;
+  --gold-grad:  linear-gradient(180deg, #fbf1d8 0%, #e2c382 52%, #d38b52 100%);
+
+  /* filigree corner (top-left; the other three are mirrored with scale) */
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34' fill='none' stroke='%23c9a96a' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M2 32V11C2 6 6 2 11 2H32'/%3E%3Cpath d='M7 32V14C7 10 10 7 14 7H32' opacity='.5'/%3E%3Cpath d='M11 2C11 7 7 11 2 11'/%3E%3Ccircle cx='2' cy='2' r='1.7' fill='%23c9a96a' stroke='none'/%3E%3Cpath d='M15 15l3-3 3 3-3 3z' fill='%23c9a96a' stroke='none'/%3E%3C/svg%3E");
+}
+
+/* ── page ground: violet glows + faint brush grain ── */
+[data-theme='palace'] html,
+html[data-theme='palace'] {
+  background-color: var(--paper);
+}
+
+[data-theme='palace'] body {
+  background:
+    radial-gradient(1100px 640px at 82% -8%, rgba(91, 68, 214, 0.34), transparent 62%),
+    radial-gradient(900px 620px at -8% 46%, rgba(42, 31, 107, 0.42), transparent 64%),
+    radial-gradient(800px 500px at 60% 110%, rgba(91, 68, 214, 0.18), transparent 60%),
+    var(--paper);
+  background-attachment: fixed;
+}
+
+[data-theme='palace'] .ambient-grid {
+  background-image:
+    radial-gradient(circle, rgba(201, 169, 106, 0.55) 0.8px, transparent 1.2px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .75 0 0 0 0 .9 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 38px 38px, 220px 220px;
+  opacity: 0.09;
+}
+
+[data-theme='palace'] ::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+[data-theme='palace'] :focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* ── type: serif display, small-caps labels ── */
+[data-theme='palace'] h1,
+[data-theme='palace'] h2,
+[data-theme='palace'] h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Cinzel sits wide at the sizes the mono labels use; ease the tracking. */
+[data-theme='palace'] .micro-band,
+[data-theme='palace'] .console-tab__sub,
+[data-theme='palace'] .console-rail__rot,
+[data-theme='palace'] .console-bottom-bar,
+[data-theme='palace'] .home__status-strip,
+[data-theme='palace'] .poster__meta-code,
+[data-theme='palace'] .ui-tag {
+  letter-spacing: 0.1em;
+}
+
+/* ═════════════ header ═════════════ */
+[data-theme='palace'] .console-header {
+  background: rgba(10, 9, 16, 0.78);
+  border-bottom: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .console-header--scrolled {
+  background: rgba(10, 9, 16, 0.94);
+  border-bottom-color: var(--hair-hi);
+}
+
+[data-theme='palace'] .console-header__logo {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--signal);
+}
+
+[data-theme='palace'] .console-tab__title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+[data-theme='palace'] .console-tab__sub {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+[data-theme='palace'] .console-tab__rule {
+  background: linear-gradient(180deg, transparent, var(--hair-hi), transparent);
+}
+
+[data-theme='palace'] .console-tab--active .console-tab__title {
+  color: var(--signal);
+  font-weight: 700;
+}
+
+[data-theme='palace'] .console-tab--active .console-tab__sub {
+  background: none;
+  color: var(--ink);
+  padding: 0;
+  font-weight: 500;
+}
+
+[data-theme='palace'] .console-header__glitch {
+  display: none;
+}
+
+[data-theme='palace'] .console-header__toggle {
+  border-color: var(--hair-hi);
+  border-radius: 50%;
+}
+
+[data-theme='palace'] .console-menu-backdrop {
+  background: rgba(4, 3, 8, 0.7);
+}
+
+[data-theme='palace'] .console-menu {
+  border-left: 1px solid var(--hair-hi);
+  background:
+    radial-gradient(500px 360px at 100% 0%, rgba(91, 68, 214, 0.3), transparent 70%),
+    var(--paper);
+}
+
+[data-theme='palace'] .console-menu__link {
+  border: 1px solid var(--hair);
+  background: rgba(20, 18, 33, 0.7);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+[data-theme='palace'] .console-menu__link--active {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+[data-theme='palace'] .console-menu__link--active .console-menu__link-glyph {
+  background: none;
+  color: var(--signal);
+  padding: 0;
+}
+
+/* ═════════════ rail + bottom bar ═════════════ */
+[data-theme='palace'] .console-rail {
+  background: rgba(10, 9, 16, 0.85);
+  border-left: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .console-rail__line {
+  background: linear-gradient(180deg, var(--hair-hi), transparent);
+}
+
+[data-theme='palace'] .console-rail__dot {
+  background: var(--signal);
+  transform: rotate(45deg);
+}
+
+[data-theme='palace'] .console-bottom-bar {
+  background: rgba(10, 9, 16, 0.92);
+  border-top: 1px solid var(--hair);
+}
+
+/* ═════════════ line system ═════════════ */
+
+/* L2 dash rule → gilt hairline with a centre diamond */
+[data-theme='palace'] .dash-rule {
+  position: relative;
+  height: 9px;
+  background:
+    linear-gradient(90deg, transparent, var(--hair-hi) 14%, var(--hair-hi) 86%, transparent)
+    center / 100% 1px no-repeat;
+}
+
+[data-theme='palace'] .dash-rule::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--paper);
+  border: 1px solid var(--hair-hi);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+[data-theme='palace'] .dash-rule--hi::after {
+  background: var(--signal);
+}
+
+[data-theme='palace'] .dash-rule--v {
+  width: 1px;
+  height: 100%;
+  margin-block: 0;
+  background: linear-gradient(180deg, transparent, var(--hair-hi) 14%, var(--hair-hi) 86%, transparent);
+}
+
+[data-theme='palace'] .dash-rule--v::after {
+  display: none;
+}
+
+/* L5 frame → thin gold double border + filigree corners */
+[data-theme='palace'] .frame {
+  outline: 1px solid var(--hair);
+  outline-offset: -1px;
+}
+
+[data-theme='palace'] .frame::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(183, 154, 94, 0.28);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The art lives on a ::before so each corner can be mirrored without touching
+   the handle's own transform (the pop-in / reduced-motion rules own that one). */
+[data-theme='palace'] .frame__h,
+[data-theme='palace'] .frame:hover .frame__h,
+[data-theme='palace'] .frame:focus-within .frame__h {
+  width: 34px;
+  height: 34px;
+  background: none;
+}
+
+[data-theme='palace'] .frame__h::before,
+[data-theme='palace'] .bracket__corner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--corner) center / contain no-repeat;
+}
+
+[data-theme='palace'] .frame:hover .frame__h,
+[data-theme='palace'] .frame:focus-within .frame__h {
+  filter: drop-shadow(0 0 5px rgba(201, 169, 106, 0.75));
+}
+
+[data-theme='palace'] .frame__h--tl { top: -3px; left: -3px; }
+[data-theme='palace'] .frame__h--tr { top: -3px; right: -3px; }
+[data-theme='palace'] .frame__h--bl { bottom: -3px; left: -3px; }
+[data-theme='palace'] .frame__h--br { bottom: -3px; right: -3px; }
+
+[data-theme='palace'] .frame__h--tr::before,
+[data-theme='palace'] .bracket__corner--tr::before { transform: scaleX(-1); }
+[data-theme='palace'] .frame__h--br::before,
+[data-theme='palace'] .bracket__corner--br::before { transform: scale(-1, -1); }
+[data-theme='palace'] .frame__h--bl::before,
+[data-theme='palace'] .bracket__corner--bl::before { transform: scaleY(-1); }
+
+/* L7 scan line → gold sweep */
+[data-theme='palace'] .scan {
+  border-top-color: rgba(201, 169, 106, 0.7);
+}
+
+[data-theme='palace'] .scan::before { background: var(--violet-hi); }
+[data-theme='palace'] .scan::after  { background: var(--signal); }
+
+/* L8 ghost type → outlined serif */
+[data-theme='palace'] .ghost-type {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(183, 154, 94, 0.3);
+}
+
+[data-theme='palace'] .ghost-type--hatch {
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+/* L9 crosshair → a ringed star */
+[data-theme='palace'] .crosshair {
+  border-color: var(--hair-hi);
+}
+
+/* ═════════════ poster mode (Home, 404, transitions) ═════════════ */
+[data-theme='palace'] .poster__band--top {
+  border-bottom-color: var(--hair);
+  border-bottom-style: solid;
+}
+
+[data-theme='palace'] .poster__band--bottom,
+[data-theme='palace'] .home__status-strip {
+  border-top-color: var(--hair);
+  border-top-style: solid;
+}
+
+[data-theme='palace'] .micro-band {
+  color: rgba(183, 154, 94, 0.5);
+}
+
+[data-theme='palace'] .poster__kicker {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(16px, 1.8vw, 22px);
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--signal);
+}
+
+[data-theme='palace'] .bracket {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* DecodeText paints its text in absolutely positioned children, which a
+   background-clip on the parent does not reach: put the gradient on them. */
+[data-theme='palace'] .bracket .decode__text,
+[data-theme='palace'] .bracket .decode__live {
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+[data-theme='palace'] .bracket__corner {
+  width: 46px;
+  height: 46px;
+  border: 0;
+}
+
+/* swoosh → a gilt rule ending in a diamond */
+[data-theme='palace'] .swoosh svg {
+  display: none;
+}
+
+[data-theme='palace'] .swoosh {
+  position: relative;
+  height: 9px !important;
+}
+
+[data-theme='palace'] .swoosh::before {
+  content: '';
+  position: absolute;
+  inset: 4px 10px auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hair-hi));
+}
+
+[data-theme='palace'] .swoosh::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--signal);
+  transform: rotate(45deg);
+}
+
+[data-theme='palace'] .glitch-slivers {
+  display: none;
+}
+
+[data-theme='palace'] .slab-label {
+  background: transparent;
+  color: var(--signal);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  border: 1px solid var(--hair-hi);
+  outline: 1px solid rgba(183, 154, 94, 0.3);
+  outline-offset: 3px;
+  border-radius: 999px;
+  padding: 6px 18px;
+}
+
+[data-theme='palace'] .slab,
+[data-theme='palace'] .slab--ink {
+  background: var(--paper-3);
+  color: var(--signal);
+  border: 1px solid var(--hair-hi);
+}
+
+[data-theme='palace'] .home__boot {
+  background:
+    radial-gradient(700px 480px at 50% 40%, rgba(91, 68, 214, 0.3), transparent 70%),
+    var(--paper);
+}
+
+[data-theme='palace'] .home__boot-line {
+  background: linear-gradient(90deg, transparent, var(--signal), transparent);
+  height: 1px;
+  width: 200px;
+}
+
+[data-theme='palace'] .poster__desc p {
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.7vw, 21px);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* route wipe: deep violet then gold, instead of black and yellow */
+[data-theme='palace'] .pt-slab--ink {
+  background: #1a1240;
+}
+
+[data-theme='palace'] .pt-slab--signal {
+  background: var(--signal);
+}
+
+/* ═════════════ ui ═════════════ */
+[data-theme='palace'] .ui-btn {
+  clip-path: none;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  background: rgba(20, 18, 33, 0.6);
+  border-color: var(--hair-hi);
+  color: var(--ink);
+}
+
+[data-theme='palace'] .ui-btn:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+  box-shadow: 0 0 18px rgba(201, 169, 106, 0.22);
+}
+
+[data-theme='palace'] .ui-btn--primary {
+  background: var(--gold-grad);
+  border-color: #e3cf9e;
+  color: var(--signal-ink);
+  font-weight: 700;
+}
+
+[data-theme='palace'] .ui-btn--primary:hover {
+  background: #f6ecd2;
+  border-color: #f6ecd2;
+  color: var(--signal-ink);
+  box-shadow: 0 0 22px rgba(201, 169, 106, 0.45);
+}
+
+[data-theme='palace'] .ui-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-dim);
+}
+
+[data-theme='palace'] .ui-tag {
+  border-radius: 999px;
+  padding: 3px 11px;
+  background: rgba(20, 18, 33, 0.7);
+  border-color: var(--hair);
+  color: var(--ink-2);
+}
+
+[data-theme='palace'] .ui-tag--signal {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+}
+
+[data-theme='palace'] .theme-switch {
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(10, 9, 16, 0.7);
+}
+
+[data-theme='palace'] .theme-switch__opt {
+  letter-spacing: 0.1em;
+}
+
+/* ═════════════ cursor ═════════════ */
+[data-theme='palace'] .cursor__ring--hover {
+  background-color: rgba(201, 169, 106, 0.08);
+}
+
+/* ═════════════ cards, overlays (hard-coded light values in their sheets) ═════════════ */
+[data-theme='palace'] .card,
+[data-theme='palace'] .banner-card {
+  border-color: var(--hair);
+}
+
+[data-theme='palace'] .card:hover,
+[data-theme='palace'] .card:focus-visible {
+  box-shadow: 0 0 26px rgba(201, 169, 106, 0.14);
+}
+
+[data-theme='palace'] .stage {
+  background: rgba(8, 7, 13, 0.97);
+}
+
+/* ═════════════ Palace hero portrait (PalaceFeature) ═════════════ */
+[data-theme='palace'] .palace-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(360px, 100%);
+  margin: 8px auto 0;
+}
+
+[data-theme='palace'] .palace-feature__frame {
+  aspect-ratio: 4 / 5;
+  background: var(--paper-2);
+  margin-bottom: 14px;
+}
+
+[data-theme='palace'] .palace-feature__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+[data-theme='palace'] .palace-feature__no {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
+[data-theme='palace'] .palace-feature__name {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 600;
+  line-height: 1.05;
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  align-self: flex-start;
+}
+
+[data-theme='palace'] .palace-feature__quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink-dim);
+}
+
+[data-theme='palace'] .palace-feature__link {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-bottom: 1px solid var(--hair-hi);
+  padding-bottom: 3px;
+}
+
+[data-theme='palace'] .palace-feature__link:hover {
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
+@media (min-width: 1000px) {
+  /* text column on the left, portrait hung on the right */
+  [data-theme='palace'] .poster {
+    min-height: 800px;
+  }
+
+  [data-theme='palace'] .poster__band--bottom {
+    margin-top: auto;
+  }
+
+  [data-theme='palace'] .poster__title {
+    font-size: clamp(40px, 6.8vw, 104px);
+  }
+
+  [data-theme='palace'] .poster__headline,
+  [data-theme='palace'] .poster__desc,
+  [data-theme='palace'] .poster__actions {
+    max-width: calc(100% - clamp(300px, 34vw, 470px));
+  }
+
+  [data-theme='palace'] .palace-feature {
+    position: absolute;
+    right: 0;
+    top: 96px;
+    width: clamp(240px, 23vw, 340px);
+    margin: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-theme='palace'] .bracket__corner {
+    width: 26px;
+    height: 26px;
+  }
+
+  [data-theme='palace'] .frame__h {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* ═════════════ Clockwork & fire (Victorian fantasy · dark fables) ═════════════ */
+
+/* L9 crosshair → a clock face: the route-change rotation reads as a tick */
+[data-theme='palace'] .crosshair {
+  width: 26px;
+  height: 26px;
+  border-color: var(--hair-hi);
+  background: radial-gradient(circle at center, var(--signal) 0 1.6px, transparent 2.2px);
+}
+
+[data-theme='palace'] .crosshair::before,
+[data-theme='palace'] .crosshair::after {
+  right: auto;
+  bottom: auto;
+  background: var(--hair-hi);
+  transform-origin: 0 0;
+}
+
+[data-theme='palace'] .crosshair::before {
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 9px;
+  transform: rotate(180deg);
+}
+
+[data-theme='palace'] .crosshair::after {
+  top: 50%;
+  left: 50%;
+  width: 1.5px;
+  height: 6px;
+  transform: rotate(-60deg);
+}
+
+/* cursor → a gilded diamond inside a thin ring (no crosshair ticks) */
+[data-theme='palace'] .cursor__dot {
+  background: transparent;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+}
+
+[data-theme='palace'] .cursor__dot::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: var(--signal);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px rgba(201, 169, 106, 0.85);
+}
+
+[data-theme='palace'] .cursor__ring {
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border-color: rgba(201, 169, 106, 0.5);
+}
+
+[data-theme='palace'] .cursor__ring::before {
+  inset: 6px;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: auto;
+  background: transparent;
+  border: 1px solid rgba(201, 169, 106, 0.65);
+  transform: rotate(45deg);
+  transition: transform var(--dur-panel) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
+}
+
+[data-theme='palace'] .cursor__ring::after {
+  display: none;
+}
+
+[data-theme='palace'] .cursor__ring--hover {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-color: var(--signal);
+  background-color: rgba(201, 169, 106, 0.06);
+}
+
+[data-theme='palace'] .cursor__ring--hover::before {
+  inset: 9px;
+  background: rgba(201, 169, 106, 0.16);
+  transform: rotate(135deg);
+}
+
+/* cards: no HUD scan sweep, gilt corner marks, ember glow on lock-on */
+[data-theme='palace'] .card__scanline,
+[data-theme='palace'] .banner-card__scanline {
+  display: none;
+}
+
+[data-theme='palace'] .card__status-indicator {
+  transform: rotate(45deg);
+}
+
+[data-theme='palace'] .card:hover,
+[data-theme='palace'] .card:focus-visible {
+  box-shadow: 0 0 28px rgba(255, 154, 85, 0.14);
+}
+
+/* embers: sparks lifting off a fire */
+[data-theme='palace'] .embers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+[data-theme='palace'] .embers__p {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ember-rise linear infinite;
+  will-change: transform, opacity;
+}
+
+[data-theme='palace'] .embers__p--ember {
+  background: var(--ember);
+  box-shadow: 0 0 7px 1px rgba(255, 154, 85, 0.75);
+}
+
+[data-theme='palace'] .embers__p--gold {
+  background: var(--signal);
+  box-shadow: 0 0 6px 1px rgba(201, 169, 106, 0.7);
+}
+
+@keyframes ember-rise {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0; }
+  12%  { opacity: 0.9; }
+  70%  { opacity: 0.5; }
+  100% { transform: translate3d(var(--sway, 0px), -112vh, 0) scale(0.35); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='palace'] .embers {
+    display: none;
+  }
+}
+
+/* the cog behind the hero portrait (the feature is already positioned) */
+@media (max-width: 999px) {
+  [data-theme='palace'] .palace-feature {
+    position: relative;
+  }
+}
+
+[data-theme='palace'] .palace-feature__cog {
+  position: absolute;
+  top: -20%;
+  left: -25%;
+  width: 150%;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: var(--hair-hi);
+  stroke-width: 0.6;
+  opacity: 0.32;
+  pointer-events: none;
+  z-index: 0;
+  animation: cog-turn 160s linear infinite;
+}
+
+[data-theme='palace'] .palace-feature__frame {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes cog-turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='palace'] .palace-feature__cog {
+    animation: none;
+  }
+}
+
+@media (max-width: 999px) {
+  [data-theme='palace'] .palace-feature__cog {
+    left: -5%;
+    width: 110%;
+    top: -6%;
+  }
+}
+
+/* bottom-bar cell was an inverted paper block in Endfield; make it a gilt plaque */
+[data-theme='palace'] .console-bottom-bar__cell {
+  background: transparent;
+  color: var(--signal);
+  border: 1px solid var(--hair-hi);
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+
+/* ═════════════ Text: ink-wipe instead of glyph scramble ═════════════ */
+@property --ink-p {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 118%;
+}
+
+/* DecodeText drops the .decode--ink class when the animation ends, so the
+   mask never lingers and tall glyphs or flourishes are not clipped at rest */
+[data-theme='palace'] .decode--ink {
+  animation: ink-wipe var(--ink-dur, 900ms) cubic-bezier(0.22, 0.7, 0.2, 1) var(--ink-delay, 0ms) backwards;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--ink-p) - 22%), transparent var(--ink-p));
+  mask-image: linear-gradient(90deg, #000 calc(var(--ink-p) - 22%), transparent var(--ink-p));
+}
+
+@keyframes ink-wipe {
+  from {
+    --ink-p: 0%;
+    filter: blur(5px);
+  }
+  to {
+    --ink-p: 118%;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='palace'] .decode--ink {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ═════════════ Cards → gilded case files ═════════════ */
+[data-theme='palace'] {
+  --corner-tl: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='34'%20height='34'%20viewBox='0%200%2034%2034'%20fill='none'%20stroke='%23c9a96a'%20stroke-width='1.2'%20stroke-linecap='round'%3E%3Cpath%20d='M2%2032V11C2%206%206%202%2011%202H32'/%3E%3Cpath%20d='M7%2032V14C7%2010%2010%207%2014%207H32'%20opacity='.5'/%3E%3Cpath%20d='M11%202C11%207%207%2011%202%2011'/%3E%3Ccircle%20cx='2'%20cy='2'%20r='1.7'%20fill='%23c9a96a'%20stroke='none'/%3E%3Cpath%20d='M15%2015l3-3%203%203-3%203z'%20fill='%23c9a96a'%20stroke='none'/%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='34'%20height='34'%20viewBox='0%200%2034%2034'%20fill='none'%20stroke='%23c9a96a'%20stroke-width='1.2'%20stroke-linecap='round'%3E%3Cg%20transform='matrix(-1%200%200%201%2034%200)'%3E%3Cpath%20d='M2%2032V11C2%206%206%202%2011%202H32'/%3E%3Cpath%20d='M7%2032V14C7%2010%2010%207%2014%207H32'%20opacity='.5'/%3E%3Cpath%20d='M11%202C11%207%207%2011%202%2011'/%3E%3Ccircle%20cx='2'%20cy='2'%20r='1.7'%20fill='%23c9a96a'%20stroke='none'/%3E%3Cpath%20d='M15%2015l3-3%203%203-3%203z'%20fill='%23c9a96a'%20stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='34'%20height='34'%20viewBox='0%200%2034%2034'%20fill='none'%20stroke='%23c9a96a'%20stroke-width='1.2'%20stroke-linecap='round'%3E%3Cg%20transform='matrix(1%200%200%20-1%200%2034)'%3E%3Cpath%20d='M2%2032V11C2%206%206%202%2011%202H32'/%3E%3Cpath%20d='M7%2032V14C7%2010%2010%207%2014%207H32'%20opacity='.5'/%3E%3Cpath%20d='M11%202C11%207%207%2011%202%2011'/%3E%3Ccircle%20cx='2'%20cy='2'%20r='1.7'%20fill='%23c9a96a'%20stroke='none'/%3E%3Cpath%20d='M15%2015l3-3%203%203-3%203z'%20fill='%23c9a96a'%20stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='34'%20height='34'%20viewBox='0%200%2034%2034'%20fill='none'%20stroke='%23c9a96a'%20stroke-width='1.2'%20stroke-linecap='round'%3E%3Cg%20transform='matrix(-1%200%200%20-1%2034%2034)'%3E%3Cpath%20d='M2%2032V11C2%206%206%202%2011%202H32'/%3E%3Cpath%20d='M7%2032V14C7%2010%2010%207%2014%207H32'%20opacity='.5'/%3E%3Cpath%20d='M11%202C11%207%207%2011%202%2011'/%3E%3Ccircle%20cx='2'%20cy='2'%20r='1.7'%20fill='%23c9a96a'%20stroke='none'/%3E%3Cpath%20d='M15%2015l3-3%203%203-3%203z'%20fill='%23c9a96a'%20stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+[data-theme='palace'] .card,
+[data-theme='palace'] .banner-card {
+  clip-path: none;
+  border: 1px solid var(--hair);
+  background: linear-gradient(180deg, var(--paper-2) 0%, #0e0c19 100%);
+  transition:
+    border-color var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out),
+    box-shadow var(--dur-panel) var(--ease-out);
+}
+
+[data-theme='palace'] .card:hover,
+[data-theme='palace'] .card:focus-visible,
+[data-theme='palace'] .banner-card:hover,
+[data-theme='palace'] .banner-card:focus-visible {
+  border-color: var(--hair-hi);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5), 0 0 28px rgba(255, 154, 85, 0.13);
+}
+
+/* HUD L-brackets and scan sweep are replaced by one gilded mat on the art */
+[data-theme='palace'] .card__bracket,
+[data-theme='palace'] .banner-card__bracket {
+  display: none;
+}
+
+[data-theme='palace'] .card__image-wrap::before,
+[data-theme='palace'] .banner-card__image-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  z-index: 4;
+  pointer-events: none;
+  border: 1px solid rgba(201, 169, 106, 0.3);
+  background:
+    var(--corner-tl) top -5px left -5px / 30px 30px no-repeat,
+    var(--corner-tr) top -5px right -5px / 30px 30px no-repeat,
+    var(--corner-bl) bottom -5px left -5px / 30px 30px no-repeat,
+    var(--corner-br) bottom -5px right -5px / 30px 30px no-repeat;
+  transition: border-color var(--dur-ui) var(--ease-out), filter var(--dur-ui) var(--ease-out);
+}
+
+[data-theme='palace'] .card:hover .card__image-wrap::before,
+[data-theme='palace'] .card:focus-visible .card__image-wrap::before,
+[data-theme='palace'] .banner-card:hover .banner-card__image-wrap::before,
+[data-theme='palace'] .banner-card:focus-visible .banner-card__image-wrap::before {
+  border-color: rgba(201, 169, 106, 0.7);
+  filter: drop-shadow(0 0 5px rgba(201, 169, 106, 0.7));
+}
+
+[data-theme='palace'] .card:hover .card__image,
+[data-theme='palace'] .banner-card:hover .banner-card__image {
+  filter: saturate(1.08) brightness(1.04);
+}
+
+[data-theme='palace'] .banner-card__image-scrim {
+  background: linear-gradient(to top, rgba(12, 11, 18, 0.9) 0%, transparent 45%);
+}
+
+/* info plate: gilt rule with a diamond where it meets the art */
+[data-theme='palace'] .card__info,
+[data-theme='palace'] .banner-card__info {
+  background: transparent;
+  border-top: 1px solid var(--hair-hi);
+  padding: 16px 16px 15px;
+}
+
+[data-theme='palace'] .card__info::before,
+[data-theme='palace'] .banner-card__info::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--paper-2);
+  border: 1px solid var(--hair-hi);
+  transform: translateX(-50%) rotate(45deg);
+  transition: background-color var(--dur-ui) var(--ease-out);
+}
+
+[data-theme='palace'] .card:hover .card__info::before,
+[data-theme='palace'] .card:focus-visible .card__info::before,
+[data-theme='palace'] .banner-card:hover .banner-card__info::before,
+[data-theme='palace'] .banner-card:focus-visible .banner-card__info::before {
+  background: var(--ember);
+}
+
+[data-theme='palace'] .card__number,
+[data-theme='palace'] .banner-card__num {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--signal);
+  gap: 8px;
+}
+
+/* the colour chip becomes a small gem */
+[data-theme='palace'] .card__number::before,
+[data-theme='palace'] .banner-card__num::before {
+  width: 6px;
+  height: 6px;
+  background: var(--entry, var(--signal));
+  box-shadow: 0 0 0 1px var(--hair-hi);
+  transform: rotate(45deg);
+}
+
+[data-theme='palace'] .card__name,
+[data-theme='palace'] .banner-card__title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+[data-theme='palace'] .card:hover .card__name,
+[data-theme='palace'] .card:focus-visible .card__name,
+[data-theme='palace'] .banner-card:hover .banner-card__title {
+  color: #f6e6bd;
+}
+
+[data-theme='palace'] .card__status-indicator {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+  border: 1px solid var(--hair-hi);
+}
+
+[data-theme='palace'] .card:hover .card__status-indicator,
+[data-theme='palace'] .card:focus-visible .card__status-indicator {
+  background: var(--ember);
+  border-color: var(--ember);
+  box-shadow: 0 0 8px rgba(255, 154, 85, 0.7);
+}
+
+@media (max-width: 540px) {
+  [data-theme='palace'] .card__info,
+  [data-theme='palace'] .banner-card__info {
+    padding: 12px 11px 11px;
+  }
+  [data-theme='palace'] .card__name {
+    font-size: 16px;
+  }
+  [data-theme='palace'] .card__number {
+    font-size: 8px;
+    letter-spacing: 0.16em;
+    gap: 6px;
+  }
+  [data-theme='palace'] .card__image-wrap::before,
+  [data-theme='palace'] .banner-card__image-wrap::before {
+    inset: 4px;
+    background-size: 22px 22px, 22px 22px, 22px 22px, 22px 22px;
+  }
+}
+
+/* ═════════════ Projects ledger layout ═════════════ */
+/* the gilt rule keeps the spacing its page sheet gives it (the generic
+   Palace rule no longer pulls it tight against the label below) */
+[data-theme='palace'] .projects__section-header {
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 10px;
+}
+
+/* the section header already draws the top rule */
+[data-theme='palace'] .projects__list {
+  border-top: 0;
+}
+
+[data-theme='palace'] .prow {
+  grid-template-columns: minmax(0, 1fr) 232px;
+  gap: 0;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .prow__left {
+  gap: 8px;
+  padding-right: 32px;
+}
+
+[data-theme='palace'] .prow__desc {
+  max-width: 82ch;
+  font-size: 14px;
+}
+
+[data-theme='palace'] .prow__name {
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 600;
+}
+
+/* action column: a quiet gilt-ruled plaque so the button never floats alone */
+[data-theme='palace'] .prow__right {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 28px;
+  border-left: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .prow__right .ui-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  [data-theme='palace'] .prow {
+    grid-template-columns: 1fr;
+  }
+  [data-theme='palace'] .prow__left {
+    padding-right: 0;
+  }
+  [data-theme='palace'] .prow__right {
+    padding: 14px 0 0;
+    margin-top: 6px;
+    border-left: 0;
+    justify-content: flex-start;
+  }
+}
+
+/* ═════════════ Page transition: ink and paper ═════════════ */
+.pt-ink-stage {
+  position: fixed;
+  inset: 0;
+  /* above page, rails and back-to-top (<=95), below the header (100) so the
+     top bar stays put while the page turns */
+  z-index: 99;
+  pointer-events: none;
+  /* fades the whole stack out once the ink has landed (INK_TOTAL = 1.5s) */
+  animation: pt-stage 1.5s linear both;
+}
+
+.pt-ink {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100vh + var(--pt-edge-h));
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* torn edge on top, solid below (one SVG mask + a plain fill) */
+.pt-ink__body {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: var(--pt-edge), linear-gradient(#000, #000);
+  mask-image: var(--pt-edge), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% var(--pt-edge-h), 100% calc(100% - var(--pt-edge-h) + 1px);
+  mask-size: 100% var(--pt-edge-h), 100% calc(100% - var(--pt-edge-h) + 1px);
+  -webkit-mask-position: top, bottom;
+  mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* pale paper */
+.pt-ink--sheet .pt-ink__body {
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(120, 110, 170, 0.35), transparent),
+    linear-gradient(180deg, #8d8aa3 0, #dcdae7 46px, #d2d3e4 55%, #c4c6dd 100%);
+}
+
+/* dark ink, flipped so its torn edge is at the bottom */
+.pt-ink--ink {
+  z-index: 2;
+  transform: translateY(-100%);
+  animation: pt-ink-fall 0.52s cubic-bezier(0.55, 0.05, 0.35, 1) 0.62s forwards;
+}
+
+.pt-ink--ink .pt-ink__body {
+  transform: scaleY(-1);
+  background: linear-gradient(180deg, #3a2b8f 0, #160f35 40px, #0c0b12 160px);
+}
+
+.pt-ink--hold {
+  transform: translateY(calc(var(--pt-edge-h) * -1));
+}
+
+/* leaving sheet: hidden below the screen until the route starts to change */
+.pt-ink--leave {
+  z-index: 99;
+  transform: translateY(100vh);
+  visibility: hidden;
+}
+
+.pt-ink--leave.is-held {
+  visibility: visible;
+  transform: translateY(calc(var(--pt-edge-h) * -1));
+}
+
+.pt-ink--leave.is-leaving {
+  visibility: visible;
+  animation: pt-sheet-rise 0.5s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes pt-sheet-rise {
+  from { transform: translateY(100vh); }
+  to   { transform: translateY(calc(var(--pt-edge-h) * -1)); }
+}
+
+@keyframes pt-ink-fall {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes pt-stage {
+  0%, 84% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
+/* title card on the paper */
+.pt-ink__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: translateY(-50%);
+  text-align: center;
+  padding: 0 24px;
+  opacity: 0;
+  animation: pt-title 1.5s ease both;
+}
+
+.pt-ink__title-main {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 6.4vw, 84px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #1c1833;
+}
+
+.pt-ink__title-sub {
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 1vw, 12px);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #4d4868;
+}
+
+.pt-ink__title-sub::before,
+.pt-ink__title-sub::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 12px 1px;
+  background: #4d4868;
+  transform: rotate(45deg);
+}
+
+@keyframes pt-title {
+  0%   { opacity: 0; transform: translateY(calc(-50% + 14px)); }
+  14%  { opacity: 1; transform: translateY(-50%); }
+  50%  { opacity: 1; transform: translateY(-50%); }
+  58%  { opacity: 0; transform: translateY(calc(-50% - 8px)); }
+  100% { opacity: 0; }
+}
+
+/* ═════════════ Archive search + empty state (palette fixes) ═════════════ */
+[data-theme='palace'] .archive__search-box {
+  clip-path: none;
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: rgba(20, 18, 33, 0.7);
+  border-color: var(--hair);
+  transition: border-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+
+[data-theme='palace'] .archive__search-box:focus-within {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 1px rgba(201, 169, 106, 0.22), 0 0 20px rgba(201, 169, 106, 0.12);
+}
+
+/* the box already shows focus; drop the extra square outline on the input */
+[data-theme='palace'] .archive__search-input {
+  caret-color: var(--signal);
+}
+
+[data-theme='palace'] .archive__search-input:focus-visible {
+  outline: none;
+}
+
+[data-theme='palace'] .archive__search-prompt {
+  color: var(--signal);
+}
+
+[data-theme='palace'] .archive__search-clear:hover {
+  color: var(--signal);
+}
+
+[data-theme='palace'] .archive__empty {
+  position: relative;
+  gap: 14px;
+  padding: 76px 20px 70px;
+  border: 1px solid var(--hair);
+  background:
+    radial-gradient(ellipse 60% 90% at 50% 0%, rgba(91, 68, 214, 0.16), transparent 72%),
+    linear-gradient(180deg, var(--paper-2), #0e0c19);
+}
+
+/* gilt diamond where the rule would meet the title, like the card plates */
+[data-theme='palace'] .archive__empty::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--paper);
+  border: 1px solid var(--hair-hi);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+[data-theme='palace'] .archive__empty-code {
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  color: var(--ember);
+}
+
+[data-theme='palace'] .archive__empty-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(19px, 2vw, 26px);
+  line-height: 1.3;
+  color: var(--ink-2);
+}

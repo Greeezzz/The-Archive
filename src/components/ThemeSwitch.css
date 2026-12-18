@@ -1,0 +1,58 @@
+/* ThemeSwitch.css — segmented style picker (colors come from tokens, so it
+   restyles itself with the theme) */
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--hair-hi);
+  background: var(--paper);
+  flex: none;
+}
+
+.theme-switch__label {
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  border-right: 1px solid var(--hair);
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-switch__opt {
+  min-height: 32px;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  transition:
+    background-color var(--dur-micro) var(--ease-snap),
+    color var(--dur-micro) var(--ease-snap);
+}
+
+.theme-switch__opt:hover {
+  color: var(--ink);
+}
+
+.theme-switch__opt.is-active {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+/* Inside the mobile menu the control fills the row and gets 44px targets. */
+.theme-switch--menu {
+  display: flex;
+  width: 100%;
+}
+
+.theme-switch--menu .theme-switch__opt {
+  flex: 1;
+  min-height: 44px;
+}

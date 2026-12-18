@@ -11,9 +11,14 @@ import {
   SlabLabel,
   GlitchSlivers,
 } from '../components/poster';
+import PalaceFeature from '../components/PalaceFeature';
+import { useTheme } from '../lib/theme';
+import { useCopy } from '../lib/copy';
 import './Home.css';
 
 export default function Home() {
+  const theme = useTheme();
+  const c = useCopy();
   const [booting, setBooting] = useState(() => {
     if (typeof window === 'undefined') return false;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,11 +66,11 @@ export default function Home() {
         >
           <div className="home__boot-line" />
           <DecodeText
-            text="INITIALIZING SYS.ONLINE // THE ARCHIVE"
+            text={c.home.bootText}
             duration={800}
             className="home__boot-text"
           />
-          <span className="home__boot-skip">[ CLICK / ESC TO SKIP ]</span>
+          <span className="home__boot-skip">{c.home.bootSkip}</span>
         </div>
       )}
 
@@ -73,26 +78,26 @@ export default function Home() {
         {/* ── Poster hero ── */}
         <section className="poster">
           <MicroTextBand
-            text="THE ARCHIVE · GALLERY · OPERATOR FILES"
+            text={c.home.bandTop}
             repeat={10}
             className="poster__band poster__band--top"
           />
 
           <div className="poster__meta">
-            <SlabLabel>{characters.length} OPERATOR DOSSIERS</SlabLabel>
+            <SlabLabel>{c.home.count(characters.length)}</SlabLabel>
             <span className="poster__meta-code">
-              <DecodeText text="SEC-00 // TERMINAL_ONLINE" duration={500} delay={120} />
+              <DecodeText text={c.home.metaCode} duration={500} delay={120} />
             </span>
             <GlitchSlivers />
           </div>
 
           <div className="poster__headline">
             <p className="poster__kicker">
-              <DecodeText text="A Curated Archive" duration={420} delay={80} />
+              <DecodeText text={c.home.kicker} duration={420} delay={80} />
             </p>
 
             <BracketTitle className="poster__title">
-              <DecodeText text="OF CHARACTERS" duration={620} delay={220} />
+              <DecodeText text={c.home.title} duration={620} delay={220} />
             </BracketTitle>
 
             <Swoosh className="poster__swoosh" delay={0.35} />
@@ -103,27 +108,25 @@ export default function Home() {
           </div>
 
           <Reveal delay={0.35} className="poster__desc">
-            <p>
-              Each entry is a design study — an original character, a visual world, and a system
-              language built from scratch. A focused study in craft, storytelling, and digital
-              drafting.
-            </p>
+            <p>{c.home.desc}</p>
           </Reveal>
 
           <Reveal delay={0.45} className="poster__actions">
             <Button to="/archive" variant="primary">
-              Browse Archive <span aria-hidden="true">→</span>
+              {c.home.cta[0]} <span aria-hidden="true">→</span>
             </Button>
             <Button to="/about" variant="secondary">
-              Meet Creator <span aria-hidden="true">↗</span>
+              {c.home.cta[1]} <span aria-hidden="true">↗</span>
             </Button>
             <Button to="/projects" variant="secondary">
-              View Projects <span aria-hidden="true">↗</span>
+              {c.home.cta[2]} <span aria-hidden="true">↗</span>
             </Button>
           </Reveal>
 
+          {theme === 'palace' && <PalaceFeature />}
+
           <MicroTextBand
-            text="THE ARCHIVE · EXHIBITION TERMINAL · 2026"
+            text={c.home.bandBottom}
             repeat={10}
             className="poster__band poster__band--bottom"
             reverse
@@ -134,13 +137,13 @@ export default function Home() {
         <div className="home__status-strip">
           <div className="home__status-item">
             <span className="home__status-dot" aria-hidden="true" />
-            <span>SYS.STATUS: OPERATIONAL</span>
+            <span>{c.home.status[0]}</span>
           </div>
           <div className="home__status-item">
-            <span>LOC: 07.24°S // 112.75°E</span>
+            <span>{c.home.status[1]}</span>
           </div>
           <div className="home__status-item">
-            <span>EST. 2026 // CHELO ARCHIVE</span>
+            <span>{c.home.status[2]}</span>
           </div>
         </div>
       </main>

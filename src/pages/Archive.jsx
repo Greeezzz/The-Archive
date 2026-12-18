@@ -9,12 +9,14 @@ import Reveal from '../components/motion/Reveal';
 import characters from '../data/characters.json';
 import banners from '../data/banners.json';
 import GhostText from '../components/lines/GhostText';
+import { useCopy } from '../lib/copy';
 import './Archive.css';
 
 const MemoizedCharacterCard = memo(CharacterCard);
 const MemoizedBannerCard = memo(BannerCard);
 
 export default function Archive() {
+  const c = useCopy();
   const [params, setParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -142,17 +144,17 @@ export default function Archive() {
           <div className="archive__top-meta">
             <span className="archive__status-label">
               <span className="archive__status-dot" />
-              DATABASE // SEC-01 // OPERATOR_REGISTRY
+              {c.archive.status}
             </span>
-            <span className="archive__ver">VER: 2.4.0 // STABLE</span>
+            <span className="archive__ver">{c.archive.ver}</span>
           </div>
 
           <div className="archive__header-main">
             <span className="archive__ghost" aria-hidden="true"><GhostText size="clamp(72px, 12vw, 150px)">{String(collection.length).padStart(2, '0')}</GhostText></span>
             <div className="archive__title-block">
-              <span className="archive__eyebrow">// ARCHIVE COLLECTION</span>
+              <span className="archive__eyebrow">{c.archive.eyebrow}</span>
               <h1 className="archive__title">
-                <DecodeText text="OPERATOR FILES" duration={550} />
+                <DecodeText text={c.archive.title} duration={550} />
                 <span className="archive__title-signal">.</span>
               </h1>
             </div>
@@ -174,7 +176,7 @@ export default function Archive() {
                     transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }}
                   />
                 )}
-                <span>OPERATORS</span>
+                <span>{c.archive.tabs[0]}</span>
                 <span className="archive__tab-count">[{characters.length}]</span>
               </button>
 
@@ -191,7 +193,7 @@ export default function Archive() {
                     transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }}
                   />
                 )}
-                <span>BANNERS</span>
+                <span>{c.archive.tabs[1]}</span>
                 <span className="archive__tab-count">[{banners.length}]</span>
               </button>
             </div>
@@ -202,7 +204,7 @@ export default function Archive() {
               <input
                 type="text"
                 className="archive__search-input"
-                placeholder={showCharacterGrid ? 'SEARCH_OPERATORS...' : 'SEARCH_BANNERS...'}
+                placeholder={c.archive.placeholder(showCharacterGrid)}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Filter archive entries"
@@ -218,27 +220,27 @@ export default function Archive() {
               )}
             </div>
           </div>
-          <div className="archive__counts" role="status">SHOWING {visible.length}/{collection.length} {isCharacterTab ? 'OPERATORS' : 'BANNERS'} · SORT {range}</div>
+          <div className="archive__counts" role="status">{c.archive.counts(visible.length, collection.length, isCharacterTab, range)}</div>
         </header>
 
         {/* Content Section */}
         <section className="archive__section">
           {!noResults && (
             <span className="archive__dossier">
-              {isCharacterTab ? 'DOSSIER / COLLECTION INDEX' : 'DOSSIER / BANNER INDEX'}
+              {c.archive.index(isCharacterTab)}
             </span>
           )}
 
           {/* Empty State */}
           {noResults && (
             <div className="archive__empty">
-              <span className="archive__empty-code">SIGNAL_LOST // 0 MATCHES</span>
-              <p className="archive__empty-text">No dossiers match query: "{searchQuery}"</p>
+              <span className="archive__empty-code">{c.archive.emptyCode}</span>
+              <p className="archive__empty-text">{c.archive.emptyText(searchQuery)}</p>
               <button
                 className="ui-btn ui-btn--secondary"
                 onClick={() => setSearchQuery('')}
               >
-                RESET QUERY
+                {c.archive.reset}
               </button>
             </div>
           )}
@@ -250,7 +252,7 @@ export default function Archive() {
                 <section key={section} className="archive__chapter">
                   {!isSearching && (
                     <h2 className="archive__chapter-title">
-                      <span>SEC-{String(section + 1).padStart(2, '0')} / {chapter[0].number}–{chapter.at(-1).number}</span>
+                      <span>{c.archive.chapter(section + 1, chapter[0].number, chapter.at(-1).number)}</span>
                       <GhostText size="56px">{String(section + 1).padStart(2, '0')}</GhostText>
                     </h2>
                   )}

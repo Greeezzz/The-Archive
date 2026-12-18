@@ -9,6 +9,7 @@ import NotFound from './pages/NotFound';
 import PageTransition from './components/PageTransition';
 import PageFrame from './components/PageFrame';
 import Cursor from './components/Cursor';
+import Embers from './components/Embers';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
 import './index.css';
@@ -37,6 +38,7 @@ export default function App() {
 
       {/* Global Effects & Frame */}
       <div className="ambient-grid" aria-hidden="true" />
+      <Embers />
       <ScrollProgress />
       <PageFrame />
 

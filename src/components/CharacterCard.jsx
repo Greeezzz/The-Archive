@@ -1,7 +1,9 @@
 import { memo, useState, useCallback } from 'react';
+import { useCopy } from '../lib/copy';
 import './CharacterCard.css';
 
 const CharacterCard = memo(function CharacterCard({ character, onClick, index }) {
+  const c = useCopy();
   const [imgError, setImgError] = useState(false);
   const entryNum = character.number || String(index + 1).padStart(3, '0');
 
@@ -60,7 +62,7 @@ const CharacterCard = memo(function CharacterCard({ character, onClick, index })
       {/* Bottom Info Bar */}
       <div className="card__info">
         <div className="card__identity">
-          <span className="card__number">ENTRY-{entryNum}</span>
+          <span className="card__number">{c.card.entry(entryNum)}</span>
           <h2 className="card__name">{character.name}</h2>
         </div>
         <span className="card__status-indicator" aria-hidden="true" />

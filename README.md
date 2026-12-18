@@ -30,6 +30,8 @@ Every character is a "dossier": it has an entry number, a quote, a colour swatch
 | **About · personnel dossier** | **Projects · deployment index** |
 | <img src="docs/screenshots/about.webp" alt="About page: personnel memo, social channels and a framed portrait"> | <img src="docs/screenshots/projects.webp" alt="Projects page: deployed apps in framed panels with diagnostics"> |
 
+> **Two styles, one site.** Use the `STYLE` switch in the header (or `?theme=palace`) to flip between Endfield and Palace. See [docs/THEMES.md](docs/THEMES.md).
+
 ## 03 // Two visual modes
 
 | Mode | Where | Feel |

@@ -2,21 +2,23 @@ import DecodeText from '../components/motion/DecodeText';
 import Button from '../components/ui/Button';
 import GhostText from '../components/lines/GhostText';
 import { BracketTitle, SlabLabel, MicroTextBand, GlitchSlivers } from '../components/poster';
+import { useCopy } from '../lib/copy';
 import './NotFound.css';
 
 export default function NotFound() {
+  const c = useCopy();
   return (
     <div className="notfound-wrapper">
       <main className="notfound">
         <MicroTextBand
-          text="SIGNAL LOST · 404 · SIGNAL LOST"
+          text={c.notFound.bandTop}
           repeat={9}
           className="notfound__band"
         />
 
         <div className="notfound__meta">
           <span className="notfound__alert-dot" aria-hidden="true" />
-          <span>STATUS: ERROR_404 // SIGNAL_TERMINATED</span>
+          <span>{c.notFound.meta}</span>
           <GlitchSlivers />
         </div>
 
@@ -25,31 +27,28 @@ export default function NotFound() {
             404
           </GhostText>
 
-          <SlabLabel className="notfound__slab">// ERROR 404</SlabLabel>
+          <SlabLabel className="notfound__slab">{c.notFound.slab}</SlabLabel>
 
           <BracketTitle className="notfound__title">
-            <DecodeText text="SIGNAL LOST" duration={600} />
+            <DecodeText text={c.notFound.title} duration={600} />
           </BracketTitle>
         </div>
 
         <div className="notfound__desc-box">
-          <p>
-            Dossier ini belum diarsipkan — atau sinyal transmisi terputus di sektor ini. Periksa
-            kembali rute koordinat Anda.
-          </p>
+          <p>{c.notFound.desc}</p>
         </div>
 
         <div className="notfound__actions">
           <Button to="/" variant="primary">
-            Return Home <span aria-hidden="true">→</span>
+            {c.notFound.cta[0]} <span aria-hidden="true">→</span>
           </Button>
           <Button to="/archive" variant="secondary">
-            Browse Archive <span aria-hidden="true">↗</span>
+            {c.notFound.cta[1]} <span aria-hidden="true">↗</span>
           </Button>
         </div>
 
         <MicroTextBand
-          text="SECTOR UNREACHABLE · NO CARRIER ·"
+          text={c.notFound.bandBottom}
           repeat={9}
           className="notfound__band notfound__band--bottom"
           reverse

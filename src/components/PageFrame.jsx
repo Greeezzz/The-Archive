@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Crosshair } from './lines';
+import { useCopy } from '../lib/copy';
 import './PageFrame.css';
 
 export default function PageFrame() {
+  const c = useCopy();
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export default function PageFrame() {
           <span className="console-rail__line" />
         </div>
         <div className="console-rail__middle">
-          <span className="console-rail__rot">THE ARCHIVE // TERMINAL</span>
+          <span className="console-rail__rot">{c.frame.rail}</span>
         </div>
         <div className="console-rail__bottom">
           <span className="console-rail__dot" />
@@ -28,13 +30,13 @@ export default function PageFrame() {
 
       <footer className="console-bottom-bar" aria-hidden="true">
         <div className="console-bottom-bar__left">
-          <span>© 2026 CHELO</span>
+          <span>{c.frame.left[0]}</span>
           <span className="console-bottom-bar__sep">/</span>
-          <span>SYS.ONLINE</span>
+          <span>{c.frame.left[1]}</span>
         </div>
         <div className="console-bottom-bar__right">
-          <span className="console-bottom-bar__scroll">SCROLL: {Math.round(scrollY)}PX</span>
-          <span className="console-bottom-bar__cell">ARCHIVE STAGE v2.4</span>
+          <span className="console-bottom-bar__scroll">{c.frame.scroll(Math.round(scrollY))}</span>
+          <span className="console-bottom-bar__cell">{c.frame.cell}</span>
         </div>
       </footer>
     </>

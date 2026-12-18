@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Crosshair } from './lines';
+import ThemeSwitch from './ThemeSwitch';
+import { useCopy } from '../lib/copy';
 import './Navbar.css';
 
 const navItems = [
-  { path: '/', label: 'Home', sub: 'Overview' },
-  { path: '/archive', label: 'Archive', sub: 'Registry' },
-  { path: '/about', label: 'About', sub: 'Personnel' },
-  { path: '/projects', label: 'Projects', sub: 'Deploys' },
+  { path: '/', label: 'Home', key: 'home' },
+  { path: '/archive', label: 'Archive', key: 'archive' },
+  { path: '/about', label: 'About', key: 'about' },
+  { path: '/projects', label: 'Projects', key: 'projects' },
 ];
 
 /**
@@ -15,6 +17,7 @@ const navItems = [
  * rules, active tab keeps ink text and puts the yellow in the subtitle block.
  */
 export default function Navbar() {
+  const c = useCopy();
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
@@ -53,16 +56,17 @@ export default function Navbar() {
                 {i > 0 && <span className="console-tab__rule" aria-hidden="true" />}
                 <span className="console-tab__body">
                   <span className="console-tab__title">{item.label}</span>
-                  <span className="console-tab__sub">{item.sub}</span>
+                  <span className="console-tab__sub">{c.nav[item.key]}</span>
                 </span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="console-header__rail" aria-hidden="true">
-          <Crosshair />
-          <span className="console-header__glitch">
+        <div className="console-header__rail">
+          <ThemeSwitch />
+          <span className="console-header__rail-deco" aria-hidden="true"><Crosshair /></span>
+          <span className="console-header__glitch" aria-hidden="true">
             <span className="console-header__glitch-a" />
             <span className="console-header__glitch-b" />
             <span className="console-header__glitch-c" />
@@ -88,7 +92,7 @@ export default function Navbar() {
         aria-hidden="true"
       />
       <div className={`console-menu ${isMenuOpen ? 'console-menu--open' : ''}`}>
-        <span className="console-menu__label" aria-hidden="true">// NAVIGATION</span>
+        <span className="console-menu__label" aria-hidden="true">{c.frame.menu}</span>
         <div className="console-menu__inner">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
@@ -108,6 +112,7 @@ export default function Navbar() {
             );
           })}
         </div>
+        <ThemeSwitch className="theme-switch--menu" />
       </div>
     </>
   );

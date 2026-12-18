@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTheme } from '../../lib/theme';
 
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/_+-[];:';
 
@@ -9,6 +10,10 @@ export default function DecodeText({
   className = '',
   as: Component = 'span',
 }) {
+  // Palace swaps the terminal glyph-scramble for a soft ink-wipe (pure CSS,
+  // see palace.css). The text is never rewritten, so nothing flickers.
+  const ink = useTheme() === 'palace';
+  const [inkDone, setInkDone] = useState(false);
   const [displayText, setDisplayText] = useState(text);
   const [running, setRunning] = useState(false);
   const [prevText, setPrevText] = useState(text);
@@ -18,12 +23,13 @@ export default function DecodeText({
   if (prevText !== text) {
     setPrevText(text);
     setDisplayText(text);
+    setInkDone(false);
   }
 
   useEffect(() => {
     // Check reduced motion
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !text) {
+    if (prefersReduced || !text || ink) {
       return;
     }
 
@@ -71,7 +77,24 @@ export default function DecodeText({
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
-  }, [text, duration, delay]);
+  }, [text, duration, delay, ink]);
+
+  if (ink) {
+    return (
+      <Component
+        key={text}
+        className={`decode ${inkDone ? '' : 'decode--ink'} ${className}`.trim()}
+        onAnimationEnd={(e) => e.target === e.currentTarget && setInkDone(true)}
+        style={{
+          '--ink-dur': `${Math.max(900, Math.round(duration * 1.6))}ms`,
+          '--ink-delay': `${delay}ms`,
+        }}
+      >
+        <span className="decode__ghost" aria-hidden="true">{text}</span>
+        <span className="decode__text">{text}</span>
+      </Component>
+    );
+  }
 
   return (
     <Component className={`decode ${className}`.trim()}>

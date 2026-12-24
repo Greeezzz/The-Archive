@@ -20,7 +20,7 @@ import { playTick, playSnap } from '../lib/sfx';
 import './Home.css';
 
 // Curated showcase starting from latest entries so first impression highlights newest craft.
-const FEATURED_NUMBERS = ['033', '032', '031', '030', '029', '007', '003', '001'];
+const FEATURED_NUMBERS = ['034', '033', '032', '031', '030', '029', '007', '003', '001'];
 const featuredList = FEATURED_NUMBERS.map((num) =>
   characters.find((c) => c.number === num),
 ).filter(Boolean);

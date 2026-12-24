@@ -299,5 +299,14 @@
     "image": "/characters/archive_33.webp",
     "color": "#1F193A",
     "category": "archive"
+  },
+  {
+    "id": 34,
+    "number": "034",
+    "name": "Yangyang Xuanling",
+    "quote": "...Long time no see, Rover.",
+    "image": "/characters/archive_34.webp",
+    "color": "#161E3A",
+    "category": "archive"
   }
 ]

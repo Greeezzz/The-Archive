@@ -10,15 +10,25 @@ import characters from '../data/characters.json';
 import banners from '../data/banners.json';
 import GhostText from '../components/lines/GhostText';
 import { useCopy } from '../lib/copy';
+import { playTick, playSnap } from '../lib/sfx';
 import './Archive.css';
 
 const MemoizedCharacterCard = memo(CharacterCard);
 const MemoizedBannerCard = memo(BannerCard);
 
+const SORT_IDS = ['index', 'latest', 'name'];
+const FORMAT_IDS = ['all', 'standard', 'wide'];
+
+const maxEntryNum = String(characters.length).padStart(3, '0');
+const standardCount = characters.filter((c) => !c.isWiderDesign).length;
+const wideCount = characters.filter((c) => Boolean(c.isWiderDesign)).length;
+
 export default function Archive() {
   const c = useCopy();
   const [params, setParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('index');
+  const [formatFilter, setFormatFilter] = useState('all');
 
   // Both the tab and the open entry live in the URL, so a shared link lands on
   // exactly what the sender saw: /archive?tab=banner&banner=1
@@ -27,7 +37,7 @@ export default function Archive() {
   // An open banner implies the banner tab; otherwise trust ?tab=, default archive.
   const activeTab = bannerParam || params.get('tab') === 'banner' ? 'banner' : 'archive';
   const selected = useMemo(
-    () => (entryParam ? characters.find((c) => c.number === entryParam) || null : null),
+    () => (entryParam ? characters.find((ch) => ch.number === entryParam) || null : null),
     [entryParam]
   );
   const selectedBanner = useMemo(
@@ -36,11 +46,17 @@ export default function Archive() {
   );
 
   const handleSetSelected = useCallback(
-    (char) => setParams({ entry: char.number }, { replace: true }),
+    (char) => {
+      playSnap();
+      setParams({ entry: char.number }, { replace: true });
+    },
     [setParams]
   );
   const handleSetSelectedBanner = useCallback(
-    (banner) => setParams({ tab: 'banner', banner: String(banner.id) }, { replace: true }),
+    (banner) => {
+      playSnap();
+      setParams({ tab: 'banner', banner: String(banner.id) }, { replace: true });
+    },
     [setParams]
   );
   const closeModal = useCallback(
@@ -49,6 +65,7 @@ export default function Archive() {
   );
   const handleTabChange = useCallback(
     (tab) => {
+      playTick();
       // Switching tabs closes any open entry and keeps the tab in the URL.
       setParams(tab === 'banner' ? { tab: 'banner' } : {}, { replace: true });
       setSearchQuery('');
@@ -56,21 +73,34 @@ export default function Archive() {
     [setParams]
   );
 
-  // Filter characters
+  // Filter & sort characters
   const filteredCharacters = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
-    if (!query) return characters;
-    return characters.filter(char =>
-      (char.name || '').toLowerCase().includes(query) ||
-      (char.quote || '').toLowerCase().includes(query)
-    );
-  }, [searchQuery]);
+    const list = characters.filter((char) => {
+      if (formatFilter === 'wide' && !char.isWiderDesign) return false;
+      if (formatFilter === 'standard' && char.isWiderDesign) return false;
+      if (!query) return true;
+      return (
+        (char.name || '').toLowerCase().includes(query) ||
+        (char.quote || '').toLowerCase().includes(query) ||
+        (char.number || '').toLowerCase().includes(query)
+      );
+    });
+
+    if (sortBy === 'latest') {
+      return [...list].sort((a, b) => Number(b.number) - Number(a.number));
+    }
+    if (sortBy === 'name') {
+      return [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }
+    return list;
+  }, [searchQuery, formatFilter, sortBy]);
 
   // Filter banners
   const filteredBanners = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return banners;
-    return banners.filter(banner =>
+    return banners.filter((banner) =>
       (banner.title || '').toLowerCase().includes(query) ||
       (banner.description || '').toLowerCase().includes(query)
     );
@@ -78,9 +108,10 @@ export default function Archive() {
 
   const isCharacterTab = activeTab === 'archive';
   const isSearching = searchQuery.trim().length > 0;
+  const isFlatList = isSearching || formatFilter !== 'all' || sortBy !== 'index';
   const showCharacterGrid = isCharacterTab;
   const showBannerGrid = !isCharacterTab;
-  const noResults = isSearching && (
+  const noResults = (isSearching || formatFilter !== 'all') && (
     (showCharacterGrid && filteredCharacters.length === 0) ||
     (showBannerGrid && filteredBanners.length === 0)
   );
@@ -88,11 +119,32 @@ export default function Archive() {
   const visible = isCharacterTab ? filteredCharacters : filteredBanners;
   const collection = isCharacterTab ? characters : banners;
   const range = visible.length ? `${visible[0].number ?? visible[0].id}–${visible.at(-1).number ?? visible.at(-1).id}` : '—';
-  const chapters = isSearching ? [filteredCharacters] : Array.from({ length: Math.ceil(filteredCharacters.length / 8) }, (_, i) => filteredCharacters.slice(i * 8, i * 8 + 8));
+  const chapters = isFlatList
+    ? [filteredCharacters]
+    : Array.from({ length: Math.ceil(filteredCharacters.length / 8) }, (_, i) =>
+      filteredCharacters.slice(i * 8, i * 8 + 8)
+    );
+
+  const handleRandom = useCallback(() => {
+    if (isCharacterTab) {
+      const pool = filteredCharacters.length ? filteredCharacters : characters;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick) handleSetSelected(pick);
+    } else {
+      const pool = filteredBanners.length ? filteredBanners : banners;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick) handleSetSelectedBanner(pick);
+    }
+  }, [isCharacterTab, filteredCharacters, filteredBanners, handleSetSelected, handleSetSelectedBanner]);
+
+  const jumpToChapter = (secId) => {
+    playTick();
+    document.getElementById(secId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   // Paging: the viewer owns the arrow keys, these callbacks own the URL.
   const selectedIndex = selected
-    ? filteredCharacters.findIndex((c) => c.number === selected.number)
+    ? filteredCharacters.findIndex((ch) => ch.number === selected.number)
     : -1;
   const bannerIndex = selectedBanner
     ? filteredBanners.findIndex((b) => String(b.id) === String(selectedBanner.id))
@@ -129,12 +181,17 @@ export default function Archive() {
   }, [bannerIndex, filteredBanners, setParams]);
 
   // Announce entry changes to screen readers (arrow-key navigation is silent otherwise).
-  // Derived during render — a live region announces on DOM text change, no state needed.
   const announce = selected
     ? `Entry ${selected.number}, ${selected.name}`
     : selectedBanner
       ? `Banner ${selectedBanner.title}`
       : '';
+
+  const formatCounts = {
+    all: characters.length,
+    standard: standardCount,
+    wide: wideCount,
+  };
 
   return (
     <div className="archive-wrapper">
@@ -198,29 +255,118 @@ export default function Archive() {
               </button>
             </div>
 
-            {/* Terminal Style Search */}
-            <div className="archive__search-box">
-              <span className="archive__search-prompt">&gt;</span>
-              <input
-                type="text"
-                className="archive__search-input"
-                placeholder={c.archive.placeholder(showCharacterGrid)}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Filter archive entries"
-              />
-              {isSearching && (
-                <button
-                  className="archive__search-clear"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                >
-                  ✕
-                </button>
-              )}
+            <div className="archive__tools-right">
+              <button
+                type="button"
+                className="archive__random-btn"
+                onClick={handleRandom}
+                aria-label="Open a random dossier"
+              >
+                <span aria-hidden="true">⚄</span>
+                <span>{c.archive.random}</span>
+              </button>
+
+              {/* Terminal Style Search */}
+              <div className="archive__search-box">
+                <span className="archive__search-prompt">&gt;</span>
+                <input
+                  id="archive-search"
+                  name="archive-search"
+                  type="text"
+                  className="archive__search-input"
+                  placeholder={c.archive.placeholder(showCharacterGrid)}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Filter archive entries"
+                />
+                {isSearching ? (
+                  <button
+                    className="archive__search-clear"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                  >
+                    ✕
+                  </button>
+                ) : (
+                  <kbd className="archive__search-kbd" aria-hidden="true">/</kbd>
+                )}
+              </div>
             </div>
           </div>
-          <div className="archive__counts" role="status">{c.archive.counts(visible.length, collection.length, isCharacterTab, range)}</div>
+
+          {/* Filter & Sort Strip (Operators tab) */}
+          {isCharacterTab && (
+            <div className="archive__subcontrols">
+              <div className="archive__chips" role="group" aria-label="Filter by format">
+                <span className="archive__chip-label">{c.archive.formatLabel}</span>
+                {FORMAT_IDS.map((id) => {
+                  const active = formatFilter === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`archive__chip${active ? ' archive__chip--active' : ''}`}
+                      onClick={() => {
+                        playTick();
+                        setFormatFilter(id);
+                      }}
+                      aria-pressed={active}
+                    >
+                      {c.archive.formats[id]} [{formatCounts[id]}]
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="archive__chips" role="group" aria-label="Sort operators">
+                <span className="archive__chip-label">{c.archive.sortLabel}</span>
+                {SORT_IDS.map((id) => {
+                  const active = sortBy === id;
+                  const label = id === 'index' ? c.archive.sorts.index(maxEntryNum) : c.archive.sorts[id];
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`archive__chip${active ? ' archive__chip--active' : ''}`}
+                      onClick={() => {
+                        playTick();
+                        setSortBy(id);
+                      }}
+                      aria-pressed={active}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Counts & Chapter Quick-Jump */}
+          <div className="archive__meta-bar">
+            <div className="archive__counts" role="status">
+              {c.archive.counts(visible.length, collection.length, isCharacterTab, range)}
+            </div>
+
+            {isCharacterTab && !isFlatList && chapters.length > 1 && (
+              <nav className="archive__jump" aria-label="Jump to section">
+                <span className="archive__chip-label">{c.archive.jumpLabel}</span>
+                {chapters.map((_, idx) => {
+                  const secNum = String(idx + 1).padStart(2, '0');
+                  return (
+                    <button
+                      key={secNum}
+                      type="button"
+                      className="archive__jump-btn"
+                      onClick={() => jumpToChapter(`sec-${secNum}`)}
+                    >
+                      {c.archive.secBtn(idx + 1)}
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
+          </div>
         </header>
 
         {/* Content Section */}
@@ -235,10 +381,13 @@ export default function Archive() {
           {noResults && (
             <div className="archive__empty">
               <span className="archive__empty-code">{c.archive.emptyCode}</span>
-              <p className="archive__empty-text">{c.archive.emptyText(searchQuery)}</p>
+              <p className="archive__empty-text">{c.archive.emptyText(searchQuery || formatFilter)}</p>
               <button
                 className="ui-btn ui-btn--secondary"
-                onClick={() => setSearchQuery('')}
+                onClick={() => {
+                  setSearchQuery('');
+                  setFormatFilter('all');
+                }}
               >
                 {c.archive.reset}
               </button>
@@ -248,33 +397,36 @@ export default function Archive() {
           {/* Character Grid */}
           {showCharacterGrid && !noResults && (
             <div className="archive__chapters">
-              {chapters.map((chapter, section) => (
-                <section key={section} className="archive__chapter">
-                  {!isSearching && (
-                    <h2 className="archive__chapter-title">
-                      <span>{c.archive.chapter(section + 1, chapter[0].number, chapter.at(-1).number)}</span>
-                      <GhostText size="56px">{String(section + 1).padStart(2, '0')}</GhostText>
-                    </h2>
-                  )}
-            <motion.div layout className="archive__grid">
-              {chapter.map((char, i) => (
-                <Reveal
-                  key={char.id}
-                  delay={Math.min(i * 0.04, 0.3)}
-                  className={
-                    char.isWiderDesign ? 'archive__cell archive__cell--wide' : 'archive__cell'
-                  }
-                >
-                  <MemoizedCharacterCard
-                    character={char}
-                    index={i}
-                    onClick={handleSetSelected}
-                  />
-                </Reveal>
-              ))}
-            </motion.div>
-                </section>
-              ))}
+              {chapters.map((chapter, section) => {
+                const secNum = String(section + 1).padStart(2, '0');
+                return (
+                  <section key={section} id={!isFlatList ? `sec-${secNum}` : undefined} className="archive__chapter">
+                    {!isFlatList && (
+                      <h2 className="archive__chapter-title">
+                        <span>{c.archive.chapter(section + 1, chapter[0].number, chapter.at(-1).number)}</span>
+                        <GhostText size="56px">{secNum}</GhostText>
+                      </h2>
+                    )}
+                    <motion.div layout className="archive__grid">
+                      {chapter.map((char, i) => (
+                        <Reveal
+                          key={char.id}
+                          delay={Math.min(i * 0.04, 0.3)}
+                          className={
+                            char.isWiderDesign ? 'archive__cell archive__cell--wide' : 'archive__cell'
+                          }
+                        >
+                          <MemoizedCharacterCard
+                            character={char}
+                            index={i}
+                            onClick={handleSetSelected}
+                          />
+                        </Reveal>
+                      ))}
+                    </motion.div>
+                  </section>
+                );
+              })}
             </div>
           )}
 

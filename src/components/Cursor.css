@@ -77,5 +77,6 @@
   .cursor__ring--hover::before,
   .cursor__ring--hover::after {
     background: var(--signal);
+    opacity: 0.3;
   }
 }

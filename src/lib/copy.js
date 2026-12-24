@@ -64,6 +64,13 @@ const endfield = {
     reset: 'RESET QUERY',
     chapter: (section, first, last) =>
       `SEC-${String(section).padStart(2, '0')} / ${first}–${last}`,
+    random: 'RANDOM',
+    formatLabel: 'FORMAT //',
+    sortLabel: 'SORT //',
+    jumpLabel: 'JUMP_TO //',
+    formats: { all: 'ALL', standard: 'STANDARD', wide: 'WIDE' },
+    sorts: { index: (max) => `001→${max}`, latest: 'LATEST', name: 'A→Z' },
+    secBtn: (n) => `SEC-${String(n).padStart(2, '0')}`,
   },
 
   about: {
@@ -98,6 +105,11 @@ const endfield = {
     github: 'GITHUB',
     demo: 'LIVE_DEMO',
     source: 'Source Code',
+    mountLive: '▶ MOUNT LIVE',
+    unmountLive: '■ UNMOUNT',
+    interact: 'INTERACT',
+    lock: 'LOCK',
+    liveSandbox: 'LIVE_SANDBOX',
     env: (e) => e,
     ref: (p) => p.sysRef,
   },
@@ -119,8 +131,10 @@ const endfield = {
 
   stage: {
     top: (operator, num) => `${operator ? 'OPERATOR DOSSIER' : 'BANNER RECORD'} // ENTRY-${num}`,
-    fields: { entry: '//Entry', name: '//Name', color: '//Color', source: '//Source', ratio: '//Ratio' },
+    fields: { entry: '//Entry', name: '//Name', color: '//Color', palette: '//Palette', source: '//Source', ratio: '//Ratio', creator: '//Creator' },
     transcript: '// TRANSCRIPT_LOG',
+    share: 'COPY LINK',
+    zoomHint: 'SCROLL / DBL-CLICK TO ZOOM',
     bottom: (operator) => `${operator ? 'OPERATOR_REGISTRY' : 'BANNER_SPEC'} // SEC-01`,
   },
 };
@@ -173,6 +187,13 @@ const palace = {
     emptyText: (q) => `No case file matches “${q}”`,
     reset: 'Clear the search',
     chapter: (section, first, last) => `Chapter ${roman(section)} · ${first}–${last}`,
+    random: 'Surprise me',
+    formatLabel: 'Frame ·',
+    sortLabel: 'Order ·',
+    jumpLabel: 'Chapters ·',
+    formats: { all: 'All', standard: 'Portrait', wide: 'Panorama' },
+    sorts: { index: (max) => `001–${max}`, latest: 'Newest', name: 'A–Z' },
+    secBtn: (n) => `Ch. ${roman(n)}`,
   },
 
   about: {
@@ -207,6 +228,11 @@ const palace = {
     github: 'GitHub',
     demo: 'Visit',
     source: 'Source Code',
+    mountLive: '▶ Open live plate',
+    unmountLive: '■ Close plate',
+    interact: 'Interact',
+    lock: 'Lock',
+    liveSandbox: 'Live plate',
     env: (e) => ({ PROD_CLOUD: 'Live', LOCAL_DEV: 'In the workshop', DESKTOP_APP: 'Desktop' })[e] ?? e,
     ref: (p) => `No. ${p.number}`,
   },
@@ -228,8 +254,10 @@ const palace = {
 
   stage: {
     top: (operator, num) => `${operator ? 'Case file' : 'Poster plate'} · No. ${num}`,
-    fields: { entry: 'No.', name: 'Name', color: 'Hue', source: 'Plate', ratio: 'Ratio' },
+    fields: { entry: 'No.', name: 'Name', color: 'Hue', palette: 'Swatches', source: 'Plate', ratio: 'Ratio', creator: 'Maker' },
     transcript: 'Testimony',
+    share: 'Share link',
+    zoomHint: 'Scroll or double-click to inspect',
     bottom: (operator) => `${operator ? 'The Ledger' : 'Poster specimens'} · Book I`,
   },
 };

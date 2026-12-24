@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Crosshair } from './lines';
 import ThemeSwitch from './ThemeSwitch';
 import { useCopy } from '../lib/copy';
+import { useSfx, playTick } from '../lib/sfx';
 import './Navbar.css';
 
 const navItems = [
@@ -16,10 +17,11 @@ const navItems = [
  * Console header (DESIGN.md §4): logo left, tabs separated by dashed vertical
  * rules, active tab keeps ink text and puts the yellow in the subtitle block.
  */
-export default function Navbar() {
+export default function Navbar({ onOpenCmd }) {
   const c = useCopy();
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { sfxEnabled, toggleSfx } = useSfx();
   const location = useLocation();
 
   const [prevLocationKey, setPrevLocationKey] = useState(location.key);
@@ -52,6 +54,7 @@ export default function Navbar() {
                 to={item.path}
                 className={`console-tab ${isActive ? 'console-tab--active' : ''}`}
                 aria-current={isActive ? 'page' : undefined}
+                onMouseEnter={() => playTick()}
               >
                 {i > 0 && <span className="console-tab__rule" aria-hidden="true" />}
                 <span className="console-tab__body">
@@ -64,6 +67,28 @@ export default function Navbar() {
         </nav>
 
         <div className="console-header__rail">
+          <button
+            type="button"
+            className="console-header__cmd"
+            onClick={onOpenCmd}
+            aria-label="Open command palette (Ctrl+K)"
+            title="Command palette (Ctrl+K)"
+          >
+            <span aria-hidden="true">&gt;_</span>
+            <span>CMD</span>
+            <kbd className="console-header__kbd">CTRL+K</kbd>
+          </button>
+
+          <button
+            type="button"
+            className={`console-header__sfx${sfxEnabled ? ' console-header__sfx--on' : ''}`}
+            onClick={toggleSfx}
+            aria-pressed={sfxEnabled}
+            aria-label={sfxEnabled ? 'Mute terminal sound effects' : 'Enable terminal sound effects'}
+          >
+            SFX:{sfxEnabled ? 'ON' : 'OFF'}
+          </button>
+
           <ThemeSwitch />
           <span className="console-header__rail-deco" aria-hidden="true"><Crosshair /></span>
           <span className="console-header__glitch" aria-hidden="true">
@@ -111,6 +136,30 @@ export default function Navbar() {
               </Link>
             );
           })}
+        </div>
+
+        <div className="console-menu__tools">
+          <span className="console-menu__label" aria-hidden="true">// TERMINAL</span>
+          <button
+            type="button"
+            className="console-menu__tool"
+            onClick={() => {
+              setIsMenuOpen(false);
+              onOpenCmd?.();
+            }}
+          >
+            <span>&gt;_ COMMAND PALETTE</span>
+            <span>↗</span>
+          </button>
+          <button
+            type="button"
+            className={`console-menu__tool${sfxEnabled ? ' console-menu__tool--active' : ''}`}
+            onClick={toggleSfx}
+            aria-pressed={sfxEnabled}
+          >
+            <span>TERMINAL SFX</span>
+            <span>{sfxEnabled ? 'ON' : 'OFF'}</span>
+          </button>
         </div>
         <ThemeSwitch className="theme-switch--menu" />
       </div>

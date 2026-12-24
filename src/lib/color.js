@@ -50,3 +50,78 @@ export const readableOn = (hex, bg = '#111316') => {
   }
   return '#e9ecef';
 };
+
+const toHex = (r, g, b) =>
+  `#${[r, g, b].map((c) => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+
+const colorDist = (a, b) =>
+  Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+/**
+ * Sample up to `count` distinct dominant colors from a loaded same-origin image.
+ * Returns uppercase `#RRGGBB` strings, or `[]` if canvas sampling is unavailable.
+ */
+export const extractPalette = (imgEl, count = 4) => {
+  if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return [];
+  try {
+    const size = 48;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return [];
+    ctx.drawImage(imgEl, 0, 0, size, size);
+    const { data } = ctx.getImageData(0, 0, size, size);
+
+    const buckets = new Map();
+    const step = 24;
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3];
+      if (a < 200) continue;
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      // Skip near-pure white / near-pure black background pixels so swatches reflect the art.
+      if (r > 244 && g > 244 && b > 244) continue;
+      if (r < 14 && g < 14 && b < 14) continue;
+      const br = Math.round(r / step) * step;
+      const bg = Math.round(g / step) * step;
+      const bb = Math.round(b / step) * step;
+      const key = `${br},${bg},${bb}`;
+      const cur = buckets.get(key) || { count: 0, r: 0, g: 0, b: 0 };
+      cur.count += 1;
+      cur.r += r;
+      cur.g += g;
+      cur.b += b;
+      buckets.set(key, cur);
+    }
+
+    const sorted = [...buckets.values()]
+      .map((entry) => ({
+        count: entry.count,
+        rgb: [entry.r / entry.count, entry.g / entry.count, entry.b / entry.count],
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    const picked = [];
+    for (const candidate of sorted) {
+      if (picked.length >= count) break;
+      const tooClose = picked.some((p) => colorDist(p.rgb, candidate.rgb) < 46);
+      if (!tooClose) picked.push(candidate);
+    }
+
+    // Relax distance threshold if the artwork is monochromatic.
+    if (picked.length < Math.min(count, sorted.length)) {
+      for (const candidate of sorted) {
+        if (picked.length >= count) break;
+        const hex = toHex(...candidate.rgb);
+        if (!picked.some((p) => toHex(...p.rgb) === hex)) picked.push(candidate);
+      }
+    }
+
+    return picked.map((p) => toHex(...p.rgb));
+  } catch {
+    return [];
+  }
+};
+

@@ -2,15 +2,41 @@ import { useEffect, useRef, useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ease, dur } from '../lib/motion';
+import { extractPalette } from '../lib/color';
+import { playTick, playSnap, playClose } from '../lib/sfx';
+import { useCopy } from '../lib/copy';
 import Frame from './lines/Frame';
 import ScanLine from './lines/ScanLine';
 import GhostText from './lines/GhostText';
 import DashRule from './lines/DashRule';
 import './StageViewer.css';
-import { useCopy } from '../lib/copy';
 
 const MAX_ZOOM = 4;
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall back to execCommand below.
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Archive stage viewer (DESIGN.md §4, TASKS-V2 Phase E).
@@ -37,22 +63,26 @@ export default function StageViewer({
   const [imgError, setImgError] = useState(false);
   const [seenEntry, setSeenEntry] = useState(entry);
   const [meta, setMeta] = useState(null);
+  const [palette, setPalette] = useState([]);
   const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0 });
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fsError, setFsError] = useState(false);
+  const [toast, setToast] = useState('');
   const panelRef = useRef(null);
   const artRef = useRef(null);
   const stripRef = useRef(null);
   const dragRef = useRef(null);
   const closeRef = useRef(null);
+  const toastTimerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
   // Adjust state during render when the entry changes: a fresh entry must not
-  // inherit the previous one's broken-image flag, measured size or zoom.
+  // inherit the previous one's broken-image flag, measured size, palette or zoom.
   if (seenEntry !== entry) {
     setSeenEntry(entry);
     setImgError(false);
     setMeta(null);
+    setPalette([]);
     setZoom({ scale: 1, x: 0, y: 0 });
   }
   const scanKey = seenEntry.number ?? seenEntry.id;
@@ -65,28 +95,62 @@ export default function StageViewer({
   const hasNext = index < total - 1;
   const zoomed = zoom.scale > 1;
 
+  const flashToast = useCallback((msg) => {
+    setToast(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(''), 2800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const handleClose = useCallback(() => {
+    playClose();
+    onClose();
+  }, [onClose]);
+
+  const handleShare = useCallback(async () => {
+    const ok = await copyText(window.location.href);
+    playSnap();
+    flashToast(ok ? `LINK_COPIED // ENTRY-${num}` : 'COPY_UNAVAILABLE');
+  }, [num, flashToast]);
+
+  const handleCopyHex = useCallback(async (hex) => {
+    const value = String(hex).toUpperCase();
+    const ok = await copyText(value);
+    playSnap();
+    flashToast(ok ? `HEX_COPIED // ${value}` : 'COPY_UNAVAILABLE');
+  }, [flashToast]);
+
   const handlePrev = useCallback(() => {
-    if (hasPrev) onPrev();
+    if (hasPrev) {
+      playTick();
+      onPrev();
+    }
   }, [hasPrev, onPrev]);
 
   const handleNext = useCallback(() => {
-    if (hasNext) onNext();
+    if (hasNext) {
+      playTick();
+      onNext();
+    }
   }, [hasNext, onNext]);
 
   // Latest handlers behind a ref so the key listener effect can mount once.
-  // Re-running it per page step would re-focus the close button and yank the
-  // user out of the filmstrip mid-browse.
-  const keyHandlers = useRef({ onClose, handlePrev, handleNext });
+  const keyHandlers = useRef({ handleClose, handlePrev, handleNext, handleShare });
   useEffect(() => {
-    keyHandlers.current = { onClose, handlePrev, handleNext };
-  }, [onClose, handlePrev, handleNext]);
+    keyHandlers.current = { handleClose, handlePrev, handleNext, handleShare };
+  }, [handleClose, handlePrev, handleNext, handleShare]);
 
-  // Esc to close, arrows to page, Tab trap inside the panel. Mount-only.
+  // Esc to close, arrows to page, C to copy share link, Tab trap inside the panel. Mount-only.
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        keyHandlers.current.onClose();
+        keyHandlers.current.handleClose();
         return;
       }
       if (e.key === 'ArrowLeft') {
@@ -97,6 +161,10 @@ export default function StageViewer({
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         keyHandlers.current.handleNext();
+        return;
+      }
+      if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        keyHandlers.current.handleShare();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -165,19 +233,7 @@ export default function StageViewer({
     }
   }, []);
 
-  // Functional update: two quick taps on + must accumulate, not read a stale scale.
-  const stepZoom = useCallback((delta) => {
-    setZoom((z) => {
-      const scale = Math.min(MAX_ZOOM, Math.max(1, z.scale + delta));
-      return scale === 1 ? { scale: 1, x: 0, y: 0 } : { ...z, scale };
-    });
-  }, []);
-  const resetZoom = useCallback(() => setZoom({ scale: 1, x: 0, y: 0 }), []);
-
-  // Pan only when zoomed, and only across the *rendered* image: object-fit
-  // contain leaves letterbox bars, so clamping to the box would let the art
-  // slide off into empty space.
-  const clampPan = (x, y, scale) => {
+  const clampPan = useCallback((x, y, scale) => {
     const box = artRef.current?.getBoundingClientRect();
     if (!box) return { x, y };
     const img = artRef.current.querySelector('img');
@@ -190,6 +246,44 @@ export default function StageViewer({
       x: Math.max(-maxX, Math.min(maxX, x)),
       y: Math.max(-maxY, Math.min(maxY, y)),
     };
+  }, []);
+
+  const stepZoom = useCallback((delta) => {
+    setZoom((z) => {
+      const scale = Math.min(MAX_ZOOM, Math.max(1, Number((z.scale + delta).toFixed(2))));
+      if (scale === 1) return { scale: 1, x: 0, y: 0 };
+      const clamped = clampPan(z.x, z.y, scale);
+      return { scale, ...clamped };
+    });
+  }, [clampPan]);
+
+  const resetZoom = useCallback(() => setZoom({ scale: 1, x: 0, y: 0 }), []);
+
+  useEffect(() => {
+    const el = artRef.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.35 : -0.35;
+      stepZoom(delta);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [stepZoom]);
+
+  const onDoubleClick = (e) => {
+    if (zoomed) {
+      resetZoom();
+      return;
+    }
+    const box = artRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const targetScale = 2.2;
+    const dx = box.left + box.width / 2 - e.clientX;
+    const dy = box.top + box.height / 2 - e.clientY;
+    const clamped = clampPan(dx * (targetScale - 1) * 0.6, dy * (targetScale - 1) * 0.6, targetScale);
+    setZoom({ scale: targetScale, ...clamped });
+    playTick();
   };
 
   const onPointerDown = (e) => {
@@ -234,12 +328,26 @@ export default function StageViewer({
         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
         transition={{ duration: dur.panel, ease: ease.out }}
       >
-        {/* ── Header row: label + close ── */}
+        {/* ── Header row: label + actions + close ── */}
         <div className="stage__top">
           <span className="stage__top-label" id="stage-title">
             {c.stage.top(isOperator, num)}
           </span>
           <div className="stage__top-actions">
+            {toast && (
+              <span className="stage__toast" role="status" aria-live="polite">
+                {toast}
+              </span>
+            )}
+            <button
+              className="stage__share-btn"
+              onClick={handleShare}
+              aria-label="Copy shareable link to this entry"
+              title="Copy link (C)"
+            >
+              <span>{c.stage.share}</span>
+              <span aria-hidden="true">↗</span>
+            </button>
             <button
               className="stage__icon-btn"
               onClick={toggleFullscreen}
@@ -250,7 +358,7 @@ export default function StageViewer({
             </button>
             <button
               className="stage__close"
-              onClick={onClose}
+              onClick={handleClose}
               ref={closeRef}
               aria-label="Close stage viewer"
             >
@@ -295,15 +403,41 @@ export default function StageViewer({
               </div>
               <div className="stage__field">
                 <dt>{c.stage.fields.color}</dt>
-                <dd className="stage__color-row">
-                  <span
-                    className="stage__swatch"
-                    style={{ background: entryColor }}
-                    aria-hidden="true"
-                  />
-                  <span>{String(entryColor).toUpperCase()}</span>
+                <dd>
+                  <button
+                    type="button"
+                    className="stage__color-btn"
+                    onClick={() => handleCopyHex(entryColor)}
+                    title={`Copy ${String(entryColor).toUpperCase()}`}
+                    aria-label={`Copy primary color ${String(entryColor).toUpperCase()}`}
+                  >
+                    <span
+                      className="stage__swatch"
+                      style={{ background: entryColor }}
+                      aria-hidden="true"
+                    />
+                    <span>{String(entryColor).toUpperCase()}</span>
+                  </button>
                 </dd>
               </div>
+              {palette.length > 0 && (
+                <div className="stage__field">
+                  <dt>{c.stage.fields.palette}</dt>
+                  <dd className="stage__palette-row">
+                    {palette.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        className="stage__palette-chip"
+                        style={{ background: hex }}
+                        onClick={() => handleCopyHex(hex)}
+                        title={`Copy ${hex}`}
+                        aria-label={`Copy extracted color ${hex}`}
+                      />
+                    ))}
+                  </dd>
+                </div>
+              )}
               <div className="stage__field">
                 <dt>{c.stage.fields.source}</dt>
                 <dd>{dims}</dd>
@@ -312,9 +446,24 @@ export default function StageViewer({
                 <dt>{c.stage.fields.ratio}</dt>
                 <dd>{ratio}</dd>
               </div>
+              {!isOperator && entry.githubLink && (
+                <div className="stage__field">
+                  <dt>{c.stage.fields.creator}</dt>
+                  <dd>
+                    <a
+                      href={entry.githubLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="stage__ext-link"
+                    >
+                      GITHUB ↗
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
 
-            <GhostText size="clamp(64px, 8vw, 132px)" className="stage__ghost">
+            <GhostText size="clamp(52px, 6.5vw, 108px)" className="stage__ghost">
               {num}
             </GhostText>
           </aside>
@@ -325,6 +474,7 @@ export default function StageViewer({
               <div
                 className={`stage__art${zoomed ? ' stage__art--zoomed' : ''}`}
                 ref={artRef}
+                onDoubleClick={onDoubleClick}
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={endDrag}
@@ -340,10 +490,12 @@ export default function StageViewer({
                     draggable="false"
                     style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` }}
                     onLoad={(e) => {
-                      const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                      const img = e.currentTarget;
+                      const { naturalWidth: w, naturalHeight: h } = img;
                       if (!w || !h) return;
                       const d = gcd(w, h);
                       setMeta({ w, h, rw: w / d, rh: h / d });
+                      setPalette(extractPalette(img, 4));
                     }}
                     onError={() => setImgError(true)}
                   />
@@ -352,7 +504,13 @@ export default function StageViewer({
                     <span>{num}</span>
                   </div>
                 )}
-                {zoomed && <span className="stage__zoom-badge">{zoom.scale.toFixed(1)}×</span>}
+                {zoomed ? (
+                  <span className="stage__zoom-badge">{zoom.scale.toFixed(1)}×</span>
+                ) : (
+                  <span className="stage__hint-badge" aria-hidden="true">
+                    {c.stage.zoomHint}
+                  </span>
+                )}
               </div>
 
               <div className="stage__zoom" role="group" aria-label="Zoom controls">
@@ -410,7 +568,12 @@ export default function StageViewer({
                 <button
                   key={id}
                   className={`stage__thumb${active ? ' stage__thumb--active' : ''}`}
-                  onClick={() => !active && onSelect?.(item)}
+                  onClick={() => {
+                    if (!active) {
+                      playTick();
+                      onSelect?.(item);
+                    }
+                  }}
                   aria-current={active ? 'true' : undefined}
                   aria-label={`${String(i + 1).padStart(2, '0')} ${label}`}
                   title={label}

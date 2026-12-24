@@ -91,6 +91,28 @@
   gap: 8px;
 }
 
+.console-bottom-bar__cmd {
+  pointer-events: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding: 2px 6px;
+  border: 1px dashed var(--hair-hi);
+  background: var(--paper-2);
+  transition: background-color var(--dur-micro) var(--ease-snap);
+}
+
+.console-bottom-bar__cmd:hover,
+.console-bottom-bar__cmd:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--ink);
+  border-style: solid;
+}
+
 .console-bottom-bar__sep {
   color: var(--hair-hi);
 }
@@ -118,7 +140,9 @@
     font-size: 9px;
     letter-spacing: 0.1em;
   }
-  .console-bottom-bar__scroll {
+  .console-bottom-bar__scroll,
+  .console-bottom-bar__cmd,
+  .console-bottom-bar__cmd-sep {
     display: none;
   }
 }

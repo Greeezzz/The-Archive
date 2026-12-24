@@ -3,7 +3,7 @@
     "id": 1,
     "number": "001",
     "name": "Chisato Nishikigi",
-    "quote": "All right, let's head out to work, Takina!.",
+    "quote": "All right, let's head out to work, Takina!",
     "image": "/characters/archive_1.webp",
     "color": "#FF8989",
     "category": "archive"
@@ -240,7 +240,7 @@
   {
     "id": 27,
     "number": "027",
-    "name": "denia",
+    "name": "Denia",
     "quote": "Life is meaningless. We are meaningless. And thinking about this meaningless world is meaningless too—or so Aleph-1 says. But meaningless as I am, I can still...",
     "image": "/characters/archive_27.webp",
     "color": "#1A1439",
@@ -249,7 +249,7 @@
   {
     "id": 28,
     "number": "028",
-    "name": "momo ayase",
+    "name": "Momo Ayase",
     "quote": "Because of that weird ritual, the boy I like hates me.",
     "image": "/characters/archive_28.webp",
     "color": "#D81D68",
@@ -258,19 +258,19 @@
   {
     "id": 29,
     "number": "029",
-    "name": "Belle",
-    "quote": "I've always thought that leaving the air conditioner on all night was a huge waste of money, but now...",
+    "name": "Stelle",
+    "quote": "Joy or pain... What matters is that we're the ones making the call.",
     "image": "/characters/archive_29.webp",
-    "color": "#203C39",
+    "color": "#E8C84A",
     "category": "archive"
   },
   {
     "id": 30,
     "number": "030",
-    "name": "Stelle",
-    "quote": "Joy or pain... What matters is that we're the ones making the call.",
+    "name": "Belle",
+    "quote": "I've always thought that leaving the air conditioner on all night was a huge waste of money, but now...",
     "image": "/characters/archive_30.webp",
-    "color": "#E8C84A",
+    "color": "#203C39",
     "category": "archive"
   },
   {

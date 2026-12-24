@@ -5,11 +5,13 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import characters from '../data/characters.json';
 import banners from '../data/banners.json';
 import { useSfx, playTick, playSnap, playClose } from '../lib/sfx';
+import { useTheme, setTheme, THEME_LABELS } from '../lib/theme';
 import { dur, ease } from '../lib/motion';
 import './CommandPalette.css';
 
 export default function CommandPalette({ open, onClose }) {
   const navigate = useNavigate();
+  const theme = useTheme();
   const { sfxEnabled, toggleSfx } = useSfx();
   const shouldReduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
@@ -27,6 +29,11 @@ export default function CommandPalette({ open, onClose }) {
         onClose();
         return;
       }
+      if (item.action === 'theme') {
+        setTheme(theme === 'palace' ? 'endfield' : 'palace');
+        onClose();
+        return;
+      }
       if (item.action === 'random') {
         const pick = characters[Math.floor(Math.random() * characters.length)];
         onClose();
@@ -38,7 +45,7 @@ export default function CommandPalette({ open, onClose }) {
         navigate(item.to);
       }
     },
-    [navigate, onClose, toggleSfx],
+    [navigate, onClose, toggleSfx, theme],
   );
 
   const allItems = useMemo(() => {
@@ -60,6 +67,15 @@ export default function CommandPalette({ open, onClose }) {
         sub: 'Synthesized Web Audio interface clicks',
         search: 'sfx sound audio mute unmute suara',
         action: 'sfx',
+      },
+      {
+        id: 'act-theme',
+        group: 'ACTIONS',
+        code: 'UI',
+        title: `SWITCH STYLE → ${THEME_LABELS[theme === 'palace' ? 'endfield' : 'palace'].toUpperCase()}`,
+        sub: `Current style: ${THEME_LABELS[theme]}`,
+        search: 'theme style palace endfield dark light ganti tema',
+        action: 'theme',
       },
       {
         id: 'nav-home',
@@ -131,7 +147,7 @@ export default function CommandPalette({ open, onClose }) {
     }));
 
     return [...actions, ...charItems, ...bannerItems];
-  }, [sfxEnabled]);
+  }, [sfxEnabled, theme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

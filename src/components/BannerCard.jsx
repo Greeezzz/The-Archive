@@ -1,7 +1,9 @@
 import { memo, useState, useCallback } from 'react';
+import { useCopy } from '../lib/copy';
 import './BannerCard.css';
 
 const BannerCard = memo(function BannerCard({ banner, onClick, index }) {
+  const c = useCopy();
   const [imgError, setImgError] = useState(false);
   const entryNum = String(index + 1).padStart(3, '0');
 
@@ -62,7 +64,7 @@ const BannerCard = memo(function BannerCard({ banner, onClick, index }) {
       <div className="banner-card__info">
         <div className="banner-card__identity">
           <h2 className="banner-card__title">{banner.title}</h2>
-          <span className="banner-card__num">BANNER-{entryNum}</span>
+          <span className="banner-card__num">{c.card.banner(entryNum)}</span>
         </div>
         <p className="banner-card__description">{banner.description}</p>
       </div>

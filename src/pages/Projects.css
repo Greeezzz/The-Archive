@@ -294,6 +294,42 @@
   border: 1px solid var(--hair-hi);
 }
 
+.pcard__bp-eri {
+  width: min(220px, 78%);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pcard__bp-eri-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pcard__bp-eri-bar {
+  width: 28px;
+  height: 10px;
+  flex: none;
+  background: var(--signal);
+  border: 1px solid var(--ink);
+}
+
+.pcard__bp-eri-stream {
+  padding: 5px 7px;
+  border: 1px dashed var(--hair-hi);
+  background: var(--paper-2);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
 .pcard__badge {
   position: absolute;
   top: 10px;

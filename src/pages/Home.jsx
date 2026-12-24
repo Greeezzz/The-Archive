@@ -13,17 +13,22 @@ import {
   SlabLabel,
   GlitchSlivers,
 } from '../components/poster';
+import PalaceFeature from '../components/PalaceFeature';
+import { useTheme } from '../lib/theme';
+import { useCopy } from '../lib/copy';
 import { playTick, playSnap } from '../lib/sfx';
 import './Home.css';
 
-// Curated showcase starting from latest entry so first impression highlights newest craft.
-const FEATURED_NUMBERS = ['031', '030', '029', '028', '007', '003', '001'];
+// Curated showcase starting from latest entries so first impression highlights newest craft.
+const FEATURED_NUMBERS = ['033', '032', '031', '030', '029', '007', '003', '001'];
 const featuredList = FEATURED_NUMBERS.map((num) =>
   characters.find((c) => c.number === num),
 ).filter(Boolean);
 const showcasePool = featuredList.length ? featuredList : characters;
 
 export default function Home() {
+  const theme = useTheme();
+  const c = useCopy();
   const shouldReduceMotion = useReducedMotion();
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const [imgError, setImgError] = useState(false);
@@ -81,6 +86,44 @@ export default function Home() {
     setFeaturedIdx(next);
   };
 
+  const headlineContent = (
+    <div className="poster__headline">
+      <p className="poster__kicker">
+        <DecodeText text={c.home.kicker} duration={420} delay={80} />
+      </p>
+
+      <BracketTitle className="poster__title">
+        <DecodeText text={c.home.title} duration={620} delay={220} />
+      </BracketTitle>
+
+      <Swoosh className="poster__swoosh" delay={0.35} />
+
+      <GhostText size="clamp(72px, 14vw, 220px)" hatched className="poster__ghost">
+        ARCHIVE
+      </GhostText>
+    </div>
+  );
+
+  const descContent = (
+    <Reveal delay={0.35} className="poster__desc">
+      <p>{c.home.desc}</p>
+    </Reveal>
+  );
+
+  const actionsContent = (
+    <Reveal delay={0.45} className="poster__actions">
+      <Button to="/archive" variant="primary">
+        {c.home.cta[0]} <span aria-hidden="true">→</span>
+      </Button>
+      <Button to="/about" variant="secondary">
+        {c.home.cta[1]} <span aria-hidden="true">↗</span>
+      </Button>
+      <Button to="/projects" variant="secondary">
+        {c.home.cta[2]} <span aria-hidden="true">↗</span>
+      </Button>
+    </Reveal>
+  );
+
   return (
     <div className="home-wrapper">
       {/* Boot intro (M12) */}
@@ -94,11 +137,11 @@ export default function Home() {
         >
           <div className="home__boot-line" />
           <DecodeText
-            text="INITIALIZING SYS.ONLINE // THE ARCHIVE"
+            text={c.home.bootText}
             duration={800}
             className="home__boot-text"
           />
-          <span className="home__boot-skip">[ CLICK / ESC TO SKIP ]</span>
+          <span className="home__boot-skip">{c.home.bootSkip}</span>
         </div>
       )}
 
@@ -106,149 +149,126 @@ export default function Home() {
         {/* ── Poster hero ── */}
         <section className="poster">
           <MicroTextBand
-            text="THE ARCHIVE · GALLERY · OPERATOR FILES"
+            text={c.home.bandTop}
             repeat={10}
             className="poster__band poster__band--top"
           />
 
           <div className="poster__meta">
-            <SlabLabel>{characters.length} OPERATOR DOSSIERS</SlabLabel>
+            <SlabLabel>{c.home.count(characters.length)}</SlabLabel>
             <span className="poster__meta-code">
-              <DecodeText text="SEC-00 // TERMINAL_ONLINE" duration={500} delay={120} />
+              <DecodeText text={c.home.metaCode} duration={500} delay={120} />
             </span>
             <GlitchSlivers />
           </div>
 
-          <div className="poster__grid">
-            <div className="poster__copy-col">
-              <div className="poster__headline">
-                <p className="poster__kicker">
-                  <DecodeText text="A Curated Archive" duration={420} delay={80} />
-                </p>
-
-                <BracketTitle className="poster__title">
-                  <DecodeText text="OF CHARACTERS" duration={620} delay={220} />
-                </BracketTitle>
-
-                <Swoosh className="poster__swoosh" delay={0.35} />
-
-                <GhostText size="clamp(72px, 14vw, 220px)" hatched className="poster__ghost">
-                  ARCHIVE
-                </GhostText>
+          {theme === 'palace' ? (
+            <>
+              {headlineContent}
+              {descContent}
+              {actionsContent}
+              <PalaceFeature />
+            </>
+          ) : (
+            <div className="poster__grid">
+              <div className="poster__copy-col">
+                {headlineContent}
+                {descContent}
+                {actionsContent}
               </div>
 
-              <Reveal delay={0.35} className="poster__desc">
-                <p>
-                  Each entry is a design study — an original character, a visual world, and a system
-                  language built from scratch. A focused study in craft, storytelling, and digital
-                  drafting.
-                </p>
-              </Reveal>
-
-              <Reveal delay={0.45} className="poster__actions">
-                <Button to="/archive" variant="primary">
-                  Browse Archive <span aria-hidden="true">→</span>
-                </Button>
-                <Button to="/about" variant="secondary">
-                  Meet Creator <span aria-hidden="true">↗</span>
-                </Button>
-                <Button to="/projects" variant="secondary">
-                  View Projects <span aria-hidden="true">↗</span>
-                </Button>
-              </Reveal>
-            </div>
-
-            {/* Featured Dossier Cutout */}
-            {featured && (
-              <Reveal delay={0.25} className="poster__showcase-col">
-                <Frame
-                  className="poster__showcase"
-                  style={{ '--entry': featured.color || 'var(--ink-mute)' }}
-                >
-                  <div className="poster__showcase-top">
-                    <span className="poster__showcase-label">
-                      FEATURED // ENTRY-{featured.number}
-                    </span>
-                    <span
-                      className="poster__showcase-swatch"
-                      style={{ background: featured.color || 'var(--ink)' }}
-                      title={featured.color}
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <Link
-                    to={`/archive?entry=${featured.number}`}
-                    className="poster__showcase-art"
-                    onClick={() => playSnap()}
-                    aria-label={`Open dossier ${featured.number}: ${featured.name}`}
+              {/* Featured Dossier Cutout (Endfield) */}
+              {featured && (
+                <Reveal delay={0.25} className="poster__showcase-col">
+                  <Frame
+                    className="poster__showcase"
+                    style={{ '--entry': featured.color || 'var(--ink-mute)' }}
                   >
-                    <ScanLine key={featured.number} active={!shouldReduceMotion} />
-                    {!imgError ? (
-                      <img
-                        key={featured.image}
-                        src={featured.image}
-                        srcSet={`${featured.image.replace('/characters/', '/characters/480/')} 480w, ${featured.image} 900w`}
-                        sizes="(max-width: 960px) 90vw, 340px"
-                        alt={featured.name}
-                        className="poster__showcase-img"
-                        width={900}
-                        height={1126}
-                        decoding="async"
-                        onError={() => setImgError(true)}
-                      />
-                    ) : (
-                      <div className="poster__showcase-fallback">
-                        <span>{featured.number}</span>
-                      </div>
-                    )}
-                    <span className="poster__showcase-open" aria-hidden="true">
-                      OPEN DOSSIER ↗
-                    </span>
-                  </Link>
-
-                  <div className="poster__showcase-meta">
-                    <div className="poster__showcase-identity">
-                      <span className="poster__showcase-name">{featured.name}</span>
-                      <span className="poster__showcase-quote">
-                        &ldquo;{featured.quote}&rdquo;
+                    <div className="poster__showcase-top">
+                      <span className="poster__showcase-label">
+                        FEATURED // ENTRY-{featured.number}
                       </span>
+                      <span
+                        className="poster__showcase-swatch"
+                        style={{ background: featured.color || 'var(--ink)' }}
+                        title={featured.color}
+                        aria-hidden="true"
+                      />
                     </div>
 
-                    <div className="poster__showcase-controls" role="group" aria-label="Featured entry controls">
-                      <button
-                        type="button"
-                        className="poster__showcase-btn"
-                        onClick={() => stepFeatured(-1)}
-                        aria-label="Previous featured entry"
-                      >
-                        ‹
-                      </button>
-                      <button
-                        type="button"
-                        className="poster__showcase-btn poster__showcase-btn--wide"
-                        onClick={shuffleFeatured}
-                        aria-label="Shuffle featured entry"
-                      >
-                        SHUFFLE
-                      </button>
-                      <button
-                        type="button"
-                        className="poster__showcase-btn"
-                        onClick={() => stepFeatured(1)}
-                        aria-label="Next featured entry"
-                      >
-                        ›
-                      </button>
+                    <Link
+                      to={`/archive?entry=${featured.number}`}
+                      className="poster__showcase-art"
+                      onClick={() => playSnap()}
+                      aria-label={`Open dossier ${featured.number}: ${featured.name}`}
+                    >
+                      <ScanLine key={featured.number} active={!shouldReduceMotion} />
+                      {!imgError ? (
+                        <img
+                          key={featured.image}
+                          src={featured.image}
+                          srcSet={`${featured.image.replace('/characters/', '/characters/480/')} 480w, ${featured.image} 900w`}
+                          sizes="(max-width: 960px) 90vw, 340px"
+                          alt={featured.name}
+                          className="poster__showcase-img"
+                          width={900}
+                          height={1126}
+                          decoding="async"
+                          onError={() => setImgError(true)}
+                        />
+                      ) : (
+                        <div className="poster__showcase-fallback">
+                          <span>{featured.number}</span>
+                        </div>
+                      )}
+                      <span className="poster__showcase-open" aria-hidden="true">
+                        OPEN DOSSIER ↗
+                      </span>
+                    </Link>
+
+                    <div className="poster__showcase-meta">
+                      <div className="poster__showcase-identity">
+                        <span className="poster__showcase-name">{featured.name}</span>
+                        <span className="poster__showcase-quote">
+                          &ldquo;{featured.quote}&rdquo;
+                        </span>
+                      </div>
+
+                      <div className="poster__showcase-controls" role="group" aria-label="Featured entry controls">
+                        <button
+                          type="button"
+                          className="poster__showcase-btn"
+                          onClick={() => stepFeatured(-1)}
+                          aria-label="Previous featured entry"
+                        >
+                          ‹
+                        </button>
+                        <button
+                          type="button"
+                          className="poster__showcase-btn poster__showcase-btn--wide"
+                          onClick={shuffleFeatured}
+                          aria-label="Shuffle featured entry"
+                        >
+                          SHUFFLE
+                        </button>
+                        <button
+                          type="button"
+                          className="poster__showcase-btn"
+                          onClick={() => stepFeatured(1)}
+                          aria-label="Next featured entry"
+                        >
+                          ›
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </Frame>
-              </Reveal>
-            )}
-          </div>
+                  </Frame>
+                </Reveal>
+              )}
+            </div>
+          )}
 
           <MicroTextBand
-            text="THE ARCHIVE · EXHIBITION TERMINAL · 2026"
+            text={c.home.bandBottom}
             repeat={10}
             className="poster__band poster__band--bottom"
             reverse
@@ -259,16 +279,18 @@ export default function Home() {
         <div className="home__status-strip">
           <div className="home__status-item">
             <span className="home__status-dot" aria-hidden="true" />
-            <span>SYS.STATUS: OPERATIONAL</span>
+            <span>{c.home.status[0]}</span>
+          </div>
+          {theme !== 'palace' && (
+            <div className="home__status-item">
+              <span>[ PRESS CTRL+K FOR TERMINAL ]</span>
+            </div>
+          )}
+          <div className="home__status-item">
+            <span>{c.home.status[1]}</span>
           </div>
           <div className="home__status-item">
-            <span>[ PRESS CTRL+K FOR TERMINAL ]</span>
-          </div>
-          <div className="home__status-item">
-            <span>LOC: 07.24°S // 112.75°E</span>
-          </div>
-          <div className="home__status-item">
-            <span>EST. 2026 // CHELO ARCHIVE</span>
+            <span>{c.home.status[2]}</span>
           </div>
         </div>
       </main>

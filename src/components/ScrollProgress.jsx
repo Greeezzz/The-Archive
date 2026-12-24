@@ -24,7 +24,16 @@ export default function ScrollProgress() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    // page height changes (a new route mounting) fire no scroll event
+    const ro = new ResizeObserver(handleScroll);
+    ro.observe(document.documentElement);
+    handleScroll();
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      ro.disconnect();
+    };
   }, []);
 
   return (

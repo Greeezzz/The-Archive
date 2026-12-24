@@ -9,28 +9,22 @@ import Reveal from '../components/motion/Reveal';
 import characters from '../data/characters.json';
 import banners from '../data/banners.json';
 import GhostText from '../components/lines/GhostText';
+import { useCopy } from '../lib/copy';
 import { playTick, playSnap } from '../lib/sfx';
 import './Archive.css';
 
 const MemoizedCharacterCard = memo(CharacterCard);
 const MemoizedBannerCard = memo(BannerCard);
 
-const SORT_OPTIONS = [
-  { id: 'index', label: '001→031' },
-  { id: 'latest', label: 'LATEST' },
-  { id: 'name', label: 'A→Z' },
-];
+const SORT_IDS = ['index', 'latest', 'name'];
+const FORMAT_IDS = ['all', 'standard', 'wide'];
 
-const FORMAT_OPTIONS = [
-  { id: 'all', label: 'ALL' },
-  { id: 'standard', label: 'STANDARD' },
-  { id: 'wide', label: 'WIDE' },
-];
-
+const maxEntryNum = String(characters.length).padStart(3, '0');
 const standardCount = characters.filter((c) => !c.isWiderDesign).length;
 const wideCount = characters.filter((c) => Boolean(c.isWiderDesign)).length;
 
 export default function Archive() {
+  const c = useCopy();
   const [params, setParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('index');
@@ -43,7 +37,7 @@ export default function Archive() {
   // An open banner implies the banner tab; otherwise trust ?tab=, default archive.
   const activeTab = bannerParam || params.get('tab') === 'banner' ? 'banner' : 'archive';
   const selected = useMemo(
-    () => (entryParam ? characters.find((c) => c.number === entryParam) || null : null),
+    () => (entryParam ? characters.find((ch) => ch.number === entryParam) || null : null),
     [entryParam]
   );
   const selectedBanner = useMemo(
@@ -106,7 +100,7 @@ export default function Archive() {
   const filteredBanners = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     if (!query) return banners;
-    return banners.filter(banner =>
+    return banners.filter((banner) =>
       (banner.title || '').toLowerCase().includes(query) ||
       (banner.description || '').toLowerCase().includes(query)
     );
@@ -150,7 +144,7 @@ export default function Archive() {
 
   // Paging: the viewer owns the arrow keys, these callbacks own the URL.
   const selectedIndex = selected
-    ? filteredCharacters.findIndex((c) => c.number === selected.number)
+    ? filteredCharacters.findIndex((ch) => ch.number === selected.number)
     : -1;
   const bannerIndex = selectedBanner
     ? filteredBanners.findIndex((b) => String(b.id) === String(selectedBanner.id))
@@ -187,7 +181,6 @@ export default function Archive() {
   }, [bannerIndex, filteredBanners, setParams]);
 
   // Announce entry changes to screen readers (arrow-key navigation is silent otherwise).
-  // Derived during render — a live region announces on DOM text change, no state needed.
   const announce = selected
     ? `Entry ${selected.number}, ${selected.name}`
     : selectedBanner
@@ -208,17 +201,17 @@ export default function Archive() {
           <div className="archive__top-meta">
             <span className="archive__status-label">
               <span className="archive__status-dot" />
-              DATABASE // SEC-01 // OPERATOR_REGISTRY
+              {c.archive.status}
             </span>
-            <span className="archive__ver">VER: 2.4.0 // STABLE</span>
+            <span className="archive__ver">{c.archive.ver}</span>
           </div>
 
           <div className="archive__header-main">
             <span className="archive__ghost" aria-hidden="true"><GhostText size="clamp(72px, 12vw, 150px)">{String(collection.length).padStart(2, '0')}</GhostText></span>
             <div className="archive__title-block">
-              <span className="archive__eyebrow">// ARCHIVE COLLECTION</span>
+              <span className="archive__eyebrow">{c.archive.eyebrow}</span>
               <h1 className="archive__title">
-                <DecodeText text="OPERATOR FILES" duration={550} />
+                <DecodeText text={c.archive.title} duration={550} />
                 <span className="archive__title-signal">.</span>
               </h1>
             </div>
@@ -240,7 +233,7 @@ export default function Archive() {
                     transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }}
                   />
                 )}
-                <span>OPERATORS</span>
+                <span>{c.archive.tabs[0]}</span>
                 <span className="archive__tab-count">[{characters.length}]</span>
               </button>
 
@@ -257,7 +250,7 @@ export default function Archive() {
                     transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }}
                   />
                 )}
-                <span>BANNERS</span>
+                <span>{c.archive.tabs[1]}</span>
                 <span className="archive__tab-count">[{banners.length}]</span>
               </button>
             </div>
@@ -270,7 +263,7 @@ export default function Archive() {
                 aria-label="Open a random dossier"
               >
                 <span aria-hidden="true">⚄</span>
-                <span>RANDOM</span>
+                <span>{c.archive.random}</span>
               </button>
 
               {/* Terminal Style Search */}
@@ -281,7 +274,7 @@ export default function Archive() {
                   name="archive-search"
                   type="text"
                   className="archive__search-input"
-                  placeholder={showCharacterGrid ? 'SEARCH_OPERATORS...' : 'SEARCH_BANNERS...'}
+                  placeholder={c.archive.placeholder(showCharacterGrid)}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="Filter archive entries"
@@ -305,42 +298,43 @@ export default function Archive() {
           {isCharacterTab && (
             <div className="archive__subcontrols">
               <div className="archive__chips" role="group" aria-label="Filter by format">
-                <span className="archive__chip-label">FORMAT //</span>
-                {FORMAT_OPTIONS.map((opt) => {
-                  const active = formatFilter === opt.id;
+                <span className="archive__chip-label">{c.archive.formatLabel}</span>
+                {FORMAT_IDS.map((id) => {
+                  const active = formatFilter === id;
                   return (
                     <button
-                      key={opt.id}
+                      key={id}
                       type="button"
                       className={`archive__chip${active ? ' archive__chip--active' : ''}`}
                       onClick={() => {
                         playTick();
-                        setFormatFilter(opt.id);
+                        setFormatFilter(id);
                       }}
                       aria-pressed={active}
                     >
-                      {opt.label} [{formatCounts[opt.id]}]
+                      {c.archive.formats[id]} [{formatCounts[id]}]
                     </button>
                   );
                 })}
               </div>
 
               <div className="archive__chips" role="group" aria-label="Sort operators">
-                <span className="archive__chip-label">SORT //</span>
-                {SORT_OPTIONS.map((opt) => {
-                  const active = sortBy === opt.id;
+                <span className="archive__chip-label">{c.archive.sortLabel}</span>
+                {SORT_IDS.map((id) => {
+                  const active = sortBy === id;
+                  const label = id === 'index' ? c.archive.sorts.index(maxEntryNum) : c.archive.sorts[id];
                   return (
                     <button
-                      key={opt.id}
+                      key={id}
                       type="button"
                       className={`archive__chip${active ? ' archive__chip--active' : ''}`}
                       onClick={() => {
                         playTick();
-                        setSortBy(opt.id);
+                        setSortBy(id);
                       }}
                       aria-pressed={active}
                     >
-                      {opt.label}
+                      {label}
                     </button>
                   );
                 })}
@@ -351,12 +345,12 @@ export default function Archive() {
           {/* Counts & Chapter Quick-Jump */}
           <div className="archive__meta-bar">
             <div className="archive__counts" role="status">
-              SHOWING {visible.length}/{collection.length} {isCharacterTab ? 'OPERATORS' : 'BANNERS'} · {isCharacterTab && sortBy !== 'index' ? `SORT ${sortBy.toUpperCase()}` : `RANGE ${range}`}
+              {c.archive.counts(visible.length, collection.length, isCharacterTab, range)}
             </div>
 
             {isCharacterTab && !isFlatList && chapters.length > 1 && (
               <nav className="archive__jump" aria-label="Jump to section">
-                <span className="archive__chip-label">JUMP_TO //</span>
+                <span className="archive__chip-label">{c.archive.jumpLabel}</span>
                 {chapters.map((_, idx) => {
                   const secNum = String(idx + 1).padStart(2, '0');
                   return (
@@ -366,7 +360,7 @@ export default function Archive() {
                       className="archive__jump-btn"
                       onClick={() => jumpToChapter(`sec-${secNum}`)}
                     >
-                      SEC-{secNum}
+                      {c.archive.secBtn(idx + 1)}
                     </button>
                   );
                 })}
@@ -379,17 +373,15 @@ export default function Archive() {
         <section className="archive__section">
           {!noResults && (
             <span className="archive__dossier">
-              {isCharacterTab ? 'DOSSIER / COLLECTION INDEX' : 'DOSSIER / BANNER INDEX'}
+              {c.archive.index(isCharacterTab)}
             </span>
           )}
 
           {/* Empty State */}
           {noResults && (
             <div className="archive__empty">
-              <span className="archive__empty-code">SIGNAL_LOST // 0 MATCHES</span>
-              <p className="archive__empty-text">
-                No dossiers match query: &ldquo;{searchQuery || formatFilter}&rdquo;
-              </p>
+              <span className="archive__empty-code">{c.archive.emptyCode}</span>
+              <p className="archive__empty-text">{c.archive.emptyText(searchQuery || formatFilter)}</p>
               <button
                 className="ui-btn ui-btn--secondary"
                 onClick={() => {
@@ -397,7 +389,7 @@ export default function Archive() {
                   setFormatFilter('all');
                 }}
               >
-                RESET QUERY
+                {c.archive.reset}
               </button>
             </div>
           )}
@@ -411,7 +403,7 @@ export default function Archive() {
                   <section key={section} id={!isFlatList ? `sec-${secNum}` : undefined} className="archive__chapter">
                     {!isFlatList && (
                       <h2 className="archive__chapter-title">
-                        <span>SEC-{secNum} / {chapter[0].number}–{chapter.at(-1).number}</span>
+                        <span>{c.archive.chapter(section + 1, chapter[0].number, chapter.at(-1).number)}</span>
                         <GhostText size="56px">{secNum}</GhostText>
                       </h2>
                     )}

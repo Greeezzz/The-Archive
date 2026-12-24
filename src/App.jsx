@@ -11,6 +11,7 @@ import PageTransition from './components/PageTransition';
 import PageFrame from './components/PageFrame';
 import CommandPalette from './components/CommandPalette';
 import Cursor from './components/Cursor';
+import Embers from './components/Embers';
 import ScrollProgress from './components/ScrollProgress';
 import BackToTop from './components/BackToTop';
 import { playSnap } from './lib/sfx';
@@ -78,6 +79,7 @@ export default function App() {
 
       {/* Global Effects & Frame */}
       <div className="ambient-grid" aria-hidden="true" />
+      <Embers />
       <ScrollProgress />
       <PageFrame onOpenCmd={openCmd} />
 

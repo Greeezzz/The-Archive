@@ -281,5 +281,23 @@
     "image": "/characters/archive_31.webp",
     "color": "#FFD400",
     "category": "archive"
+  },
+  {
+    "id": 32,
+    "number": "032",
+    "name": "Kaset",
+    "quote": "Press play. Let the tape spin.",
+    "image": "/characters/archive_32.webp",
+    "color": "#F0D504",
+    "category": "archive"
+  },
+  {
+    "id": 33,
+    "number": "033",
+    "name": "Voyager",
+    "quote": "Please.. listen",
+    "image": "/characters/archive_33.webp",
+    "color": "#1F193A",
+    "category": "archive"
   }
 ]

@@ -4,6 +4,7 @@ import Reveal from '../components/motion/Reveal';
 import Tag from '../components/ui/Tag';
 import Button from '../components/ui/Button';
 import { DashRule, Frame, GhostText } from '../components/lines';
+import { useCopy } from '../lib/copy';
 import { playSnap, playClose, playTick } from '../lib/sfx';
 import './Projects.css';
 
@@ -47,6 +48,55 @@ const deployedProjects = [
     env: 'PROD_CLOUD',
     previewImage: '/projects/turnbase.webp',
   },
+  {
+    id: 'eri',
+    number: '006',
+    name: 'Eri',
+    description: 'Web downloader video TikTok, Instagram, dan Facebook. Tempel link, simpan videonya. Tampilan duotone editorial-manga, mobile-first, dengan label kualitas yang jujur: HD cuma kalau sumbernya memang HD.',
+    tech: ['Next.js', 'TypeScript', 'Tailwind', 'Motion'],
+    github: 'https://github.com/Greeezzz/Eri',
+    demo: 'https://eri-wheat.vercel.app',
+    color: '#F4B8CC',
+    sysRef: 'ERI_006',
+    env: 'PROD_CLOUD',
+    previewImage: null,
+  },
+];
+
+const unreleasedProjects = [
+  {
+    id: 'neera',
+    number: '004',
+    name: 'Neera',
+    description: 'Platform sosial media buatan sendiri karena bosen. Fitur post, follow, feed, dan interaksi antar user.',
+    tech: ['Laravel', 'MySQL', 'Blade', 'Tailwind'],
+    github: 'https://github.com/Greeezzz/Neera',
+    color: '#F4B8CC',
+    sysRef: 'SOCIAL_004',
+    env: 'LOCAL_DEV',
+  },
+  {
+    id: 'parkir-area-51',
+    number: '005',
+    name: 'Parkir Area 51',
+    description: 'Sistem manajemen parkir — originally projek UKK sekolah. Fitur check-in/out kendaraan, laporan, dan manajemen slot.',
+    tech: ['Laravel', 'MySQL', 'Blade'],
+    github: 'https://github.com/Greeezzz/Parkir-Area-51',
+    color: '#7091F0',
+    sysRef: 'PARK_005',
+    env: 'LOCAL_DEV',
+  },
+  {
+    id: 'mota',
+    number: '007',
+    name: 'Mota',
+    description: 'Editor dan player desktop untuk preset Alight Motion. Baca file preset-nya, lalu mainkan dengan timing, easing, dan layer yang sama. Editor-nya udah punya keyframe, efek, masking, dan export video.',
+    tech: ['Rust', 'wgpu', 'GPUI'],
+    github: 'https://github.com/Greeezzz/Mota',
+    color: '#7091F0',
+    sysRef: 'MOTA_007',
+    env: 'DESKTOP_APP',
+  },
 ];
 
 function KasetBlueprint() {
@@ -64,7 +114,22 @@ function KasetBlueprint() {
   );
 }
 
-function ProjectCard({ project: p }) {
+function EriBlueprint() {
+  return (
+    <div className="pcard__blueprint" aria-hidden="true">
+      <div className="pcard__bp-eri">
+        <span className="pcard__bp-eri-row">
+          <span className="pcard__bp-eri-bar" />
+          <span className="pcard__bp-label">TIKTOK · IG · FB</span>
+        </span>
+        <span className="pcard__bp-eri-stream">HD STREAM // PASTE LINK → SAVE</span>
+      </div>
+      <span className="pcard__bp-meta">ERI_006 // MEDIA EXTRACTOR</span>
+    </div>
+  );
+}
+
+function ProjectCard({ project: p, copy }) {
   const [liveMounted, setLiveMounted] = useState(false);
   const [interactive, setInteractive] = useState(false);
   const [imgError, setImgError] = useState(false);
@@ -83,6 +148,11 @@ function ProjectCard({ project: p }) {
   const toggleInteract = () => {
     playTick();
     setInteractive((v) => !v);
+  };
+
+  const renderBlueprint = () => {
+    if (p.id === 'eri') return <EriBlueprint />;
+    return <KasetBlueprint />;
   };
 
   return (
@@ -111,11 +181,11 @@ function ProjectCard({ project: p }) {
               onError={() => setImgError(true)}
             />
           ) : (
-            <KasetBlueprint />
+            renderBlueprint()
           )}
 
           <div className="pcard__badge">
-            <Tag variant="signal">{liveMounted ? 'LIVE_SANDBOX' : p.env}</Tag>
+            <Tag variant="signal">{liveMounted ? copy.liveSandbox : copy.env(p.env)}</Tag>
           </div>
 
           <div className="pcard__preview-controls">
@@ -126,7 +196,7 @@ function ProjectCard({ project: p }) {
                 onClick={toggleInteract}
                 aria-pressed={interactive}
               >
-                {interactive ? 'LOCK' : 'INTERACT'}
+                {interactive ? copy.lock : copy.interact}
               </button>
             )}
             <button
@@ -134,14 +204,14 @@ function ProjectCard({ project: p }) {
               className="pcard__ctl-btn pcard__ctl-btn--primary"
               onClick={toggleMount}
             >
-              {liveMounted ? '■ UNMOUNT' : '▶ MOUNT LIVE'}
+              {liveMounted ? copy.unmountLive : copy.mountLive}
             </button>
           </div>
         </div>
 
         <div className="pcard__info">
           <div className="pcard__meta-bar">
-            <span className="pcard__sysref">{p.sysRef}</span>
+            <span className="pcard__sysref">{copy.ref(p)}</span>
             <div className="pcard__links">
               <a
                 href={p.github}
@@ -149,7 +219,7 @@ function ProjectCard({ project: p }) {
                 rel="noreferrer"
                 className="pcard__link"
               >
-                GITHUB &#8599;
+                {copy.github} &#8599;
               </a>
               <a
                 href={p.demo}
@@ -157,7 +227,7 @@ function ProjectCard({ project: p }) {
                 rel="noreferrer"
                 className="pcard__link"
               >
-                LIVE_DEMO &#8599;
+                {copy.demo} &#8599;
               </a>
             </div>
           </div>
@@ -178,32 +248,8 @@ function ProjectCard({ project: p }) {
   );
 }
 
-const unreleasedProjects = [
-  {
-    id: 'neera',
-    number: '004',
-    name: 'Neera',
-    description: 'Platform sosial media buatan sendiri karena bosen. Fitur post, follow, feed, dan interaksi antar user.',
-    tech: ['Laravel', 'MySQL', 'Blade', 'Tailwind'],
-    github: 'https://github.com/Greeezzz/Neera',
-    color: '#F4B8CC',
-    sysRef: 'SOCIAL_004',
-    env: 'LOCAL_DEV',
-  },
-  {
-    id: 'parkir-area-51',
-    number: '005',
-    name: 'Parkir Area 51',
-    description: 'Sistem manajemen parkir — originally projek UKK sekolah. Fitur check-in/out kendaraan, laporan, dan manajemen slot.',
-    tech: ['Laravel', 'MySQL', 'Blade'],
-    github: 'https://github.com/Greeezzz/Parkir-Area-51',
-    color: '#7091F0',
-    sysRef: 'PARK_005',
-    env: 'LOCAL_DEV',
-  },
-];
-
 export default function Projects() {
+  const c = useCopy();
   return (
     <div className="projects-wrapper">
       <main className="projects">
@@ -212,14 +258,14 @@ export default function Projects() {
           <div className="projects__top-meta">
             <span className="projects__status-label">
               <span className="projects__status-dot" aria-hidden="true" />
-              DATABASE // SEC-02 // DEPLOYMENT_INDEX
+              {c.projects.status}
             </span>
-            <span>VER: 1.0.4 // STABLE</span>
+            <span>{c.projects.ver}</span>
           </div>
 
           <div className="projects__header-main">
             <div className="projects__title-block">
-              <span className="projects__eyebrow">// PROJECT_REGISTRY</span>
+              <span className="projects__eyebrow">{c.projects.eyebrow}</span>
               <h1 className="projects__title">
                 <DecodeText text="WHAT I BUILT" duration={550} />
               </h1>
@@ -232,24 +278,18 @@ export default function Projects() {
             </div>
 
             <div className="projects__diag-box">
-              <div className="projects__diag-line">
-                <span className="projects__diag-key">SYSTEM</span>
-                <span className="projects__diag-val projects__diag-val--active">ACTIVE</span>
-              </div>
-              <div className="projects__diag-line">
-                <span className="projects__diag-key">DB_CONN</span>
-                <span className="projects__diag-val">STABLE</span>
-              </div>
-              <div className="projects__diag-line">
-                <span className="projects__diag-key">RECORDS</span>
-                <span className="projects__diag-val">
-                  {deployedProjects.length + unreleasedProjects.length} ENT
-                </span>
-              </div>
-              <div className="projects__diag-line">
-                <span className="projects__diag-key">LOC_IP</span>
-                <span className="projects__diag-val">127.0.0.1</span>
-              </div>
+              {c.projects
+                .diag(deployedProjects.length + unreleasedProjects.length)
+                .map(([key, val, active]) => (
+                  <div className="projects__diag-line" key={key}>
+                    <span className="projects__diag-key">{key}</span>
+                    <span
+                      className={`projects__diag-val ${active ? 'projects__diag-val--active' : ''}`.trim()}
+                    >
+                      {val}
+                    </span>
+                  </div>
+                ))}
             </div>
           </div>
         </header>
@@ -259,14 +299,14 @@ export default function Projects() {
         {/* ── Deployed ── */}
         <section className="projects__section">
           <div className="projects__section-header">
-            <span className="projects__section-label">DEPLOYED [PUBLIC_APPS]</span>
+            <span className="projects__section-label">{c.projects.deployed}</span>
             <span className="projects__section-count">[{deployedProjects.length}]</span>
           </div>
 
           <div className="projects__grid">
             {deployedProjects.map((p, i) => (
               <Reveal key={p.id} delay={i * 0.1}>
-                <ProjectCard project={p} />
+                <ProjectCard project={p} copy={c.projects} />
               </Reveal>
             ))}
           </div>
@@ -275,7 +315,7 @@ export default function Projects() {
         {/* ── Unreleased ── */}
         <section className="projects__section">
           <div className="projects__section-header">
-            <span className="projects__section-label">UNRELEASED [INTERNAL_ARCHIVE]</span>
+            <span className="projects__section-label">{c.projects.unreleased}</span>
             <span className="projects__section-count">[{unreleasedProjects.length}]</span>
           </div>
 
@@ -285,8 +325,8 @@ export default function Projects() {
                 <div className="prow">
                   <div className="prow__left">
                     <div className="prow__meta">
-                      <Tag variant="default">{p.env}</Tag>
-                      <span className="prow__sysref">{p.sysRef}</span>
+                      <Tag variant="default">{c.projects.env(p.env)}</Tag>
+                      <span className="prow__sysref">{c.projects.ref(p)}</span>
                     </div>
 
                     <h2 className="prow__name">{p.name}</h2>
@@ -303,7 +343,7 @@ export default function Projects() {
 
                   <div className="prow__right">
                     <Button href={p.github} variant="secondary">
-                      Source Code <span aria-hidden="true">&#8599;</span>
+                      {c.projects.source} <span aria-hidden="true">&#8599;</span>
                     </Button>
                   </div>
                 </div>

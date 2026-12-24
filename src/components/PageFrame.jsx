@@ -1,16 +1,26 @@
 import { useEffect, useRef } from 'react';
 import { Crosshair } from './lines';
+import { useCopy } from '../lib/copy';
 import './PageFrame.css';
 
 export default function PageFrame({ onOpenCmd }) {
+  const c = useCopy();
   const scrollRef = useRef(null);
+  const formatScrollRef = useRef(c.frame.scroll);
+
+  useEffect(() => {
+    formatScrollRef.current = c.frame.scroll;
+    if (scrollRef.current) {
+      scrollRef.current.textContent = c.frame.scroll(Math.round(window.scrollY));
+    }
+  }, [c]);
 
   useEffect(() => {
     let rafId = 0;
     const update = () => {
       rafId = 0;
       if (scrollRef.current) {
-        scrollRef.current.textContent = `SCROLL: ${Math.round(window.scrollY)}PX`;
+        scrollRef.current.textContent = formatScrollRef.current(Math.round(window.scrollY));
       }
     };
     const onScroll = () => {
@@ -32,7 +42,7 @@ export default function PageFrame({ onOpenCmd }) {
           <span className="console-rail__line" />
         </div>
         <div className="console-rail__middle">
-          <span className="console-rail__rot">THE ARCHIVE // TERMINAL</span>
+          <span className="console-rail__rot">{c.frame.rail}</span>
         </div>
         <div className="console-rail__bottom">
           <span className="console-rail__dot" />
@@ -41,9 +51,9 @@ export default function PageFrame({ onOpenCmd }) {
 
       <footer className="console-bottom-bar">
         <div className="console-bottom-bar__left">
-          <span>© 2026 CHELO</span>
+          <span>{c.frame.left[0]}</span>
           <span className="console-bottom-bar__sep" aria-hidden="true">/</span>
-          <span>SYS.ONLINE</span>
+          <span>{c.frame.left[1]}</span>
           {onOpenCmd && (
             <>
               <span className="console-bottom-bar__sep console-bottom-bar__cmd-sep" aria-hidden="true">/</span>
@@ -59,8 +69,8 @@ export default function PageFrame({ onOpenCmd }) {
           )}
         </div>
         <div className="console-bottom-bar__right" aria-hidden="true">
-          <span className="console-bottom-bar__scroll" ref={scrollRef}>SCROLL: 0PX</span>
-          <span className="console-bottom-bar__cell">ARCHIVE STAGE v2.4</span>
+          <span className="console-bottom-bar__scroll" ref={scrollRef}>{c.frame.scroll(0)}</span>
+          <span className="console-bottom-bar__cell">{c.frame.cell}</span>
         </div>
       </footer>
     </>

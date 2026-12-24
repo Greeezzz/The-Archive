@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ease, dur } from '../lib/motion';
 import { extractPalette } from '../lib/color';
 import { playTick, playSnap, playClose } from '../lib/sfx';
+import { useCopy } from '../lib/copy';
 import Frame from './lines/Frame';
 import ScanLine from './lines/ScanLine';
 import GhostText from './lines/GhostText';
@@ -58,6 +59,7 @@ export default function StageViewer({
   onPrev,
   onNext,
 }) {
+  const c = useCopy();
   const [imgError, setImgError] = useState(false);
   const [seenEntry, setSeenEntry] = useState(entry);
   const [meta, setMeta] = useState(null);
@@ -138,8 +140,6 @@ export default function StageViewer({
   }, [hasNext, onNext]);
 
   // Latest handlers behind a ref so the key listener effect can mount once.
-  // Re-running it per page step would re-focus the close button and yank the
-  // user out of the filmstrip mid-browse.
   const keyHandlers = useRef({ handleClose, handlePrev, handleNext, handleShare });
   useEffect(() => {
     keyHandlers.current = { handleClose, handlePrev, handleNext, handleShare };
@@ -233,9 +233,6 @@ export default function StageViewer({
     }
   }, []);
 
-  // Pan only when zoomed, and only across the *rendered* image: object-fit
-  // contain leaves letterbox bars, so clamping to the box would let the art
-  // slide off into empty space.
   const clampPan = useCallback((x, y, scale) => {
     const box = artRef.current?.getBoundingClientRect();
     if (!box) return { x, y };
@@ -251,7 +248,6 @@ export default function StageViewer({
     };
   }, []);
 
-  // Functional update: two quick taps on + must accumulate, not read a stale scale.
   const stepZoom = useCallback((delta) => {
     setZoom((z) => {
       const scale = Math.min(MAX_ZOOM, Math.max(1, Number((z.scale + delta).toFixed(2))));
@@ -263,7 +259,6 @@ export default function StageViewer({
 
   const resetZoom = useCallback(() => setZoom({ scale: 1, x: 0, y: 0 }), []);
 
-  // Non-passive wheel listener on the art frame for smooth mouse-wheel zoom.
   useEffect(() => {
     const el = artRef.current;
     if (!el) return;
@@ -336,7 +331,7 @@ export default function StageViewer({
         {/* ── Header row: label + actions + close ── */}
         <div className="stage__top">
           <span className="stage__top-label" id="stage-title">
-            {isOperator ? 'OPERATOR DOSSIER' : 'BANNER RECORD'} // ENTRY-{num}
+            {c.stage.top(isOperator, num)}
           </span>
           <div className="stage__top-actions">
             {toast && (
@@ -350,7 +345,7 @@ export default function StageViewer({
               aria-label="Copy shareable link to this entry"
               title="Copy link (C)"
             >
-              <span>COPY LINK</span>
+              <span>{c.stage.share}</span>
               <span aria-hidden="true">↗</span>
             </button>
             <button
@@ -399,15 +394,15 @@ export default function StageViewer({
 
             <dl className="stage__fields">
               <div className="stage__field">
-                <dt>//Entry</dt>
+                <dt>{c.stage.fields.entry}</dt>
                 <dd>{num}</dd>
               </div>
               <div className="stage__field">
-                <dt>//Name</dt>
+                <dt>{c.stage.fields.name}</dt>
                 <dd>{title}</dd>
               </div>
               <div className="stage__field">
-                <dt>//Color</dt>
+                <dt>{c.stage.fields.color}</dt>
                 <dd>
                   <button
                     type="button"
@@ -427,7 +422,7 @@ export default function StageViewer({
               </div>
               {palette.length > 0 && (
                 <div className="stage__field">
-                  <dt>//Palette</dt>
+                  <dt>{c.stage.fields.palette}</dt>
                   <dd className="stage__palette-row">
                     {palette.map((hex) => (
                       <button
@@ -444,16 +439,16 @@ export default function StageViewer({
                 </div>
               )}
               <div className="stage__field">
-                <dt>//Source</dt>
+                <dt>{c.stage.fields.source}</dt>
                 <dd>{dims}</dd>
               </div>
               <div className="stage__field">
-                <dt>//Ratio</dt>
+                <dt>{c.stage.fields.ratio}</dt>
                 <dd>{ratio}</dd>
               </div>
               {!isOperator && entry.githubLink && (
                 <div className="stage__field">
-                  <dt>//Creator</dt>
+                  <dt>{c.stage.fields.creator}</dt>
                   <dd>
                     <a
                       href={entry.githubLink}
@@ -513,7 +508,7 @@ export default function StageViewer({
                   <span className="stage__zoom-badge">{zoom.scale.toFixed(1)}×</span>
                 ) : (
                   <span className="stage__hint-badge" aria-hidden="true">
-                    SCROLL / DBL-CLICK TO ZOOM
+                    {c.stage.zoomHint}
                   </span>
                 )}
               </div>
@@ -550,7 +545,7 @@ export default function StageViewer({
             <div className="stage__caption">
               {isOperator ? (
                 <>
-                  <span className="stage__caption-label">// TRANSCRIPT_LOG</span>
+                  <span className="stage__caption-label">{c.stage.transcript}</span>
                   <blockquote className="stage__quote">
                     &ldquo;{entry.quote}&rdquo;
                   </blockquote>
@@ -594,7 +589,7 @@ export default function StageViewer({
         {/* ── Bottom pager ── */}
         <div className="stage__bottom">
           <span className="stage__bottom-meta">
-            {isOperator ? 'OPERATOR_REGISTRY' : 'BANNER_SPEC'} // SEC-01
+            {c.stage.bottom(isOperator)}
           </span>
 
           <div className="stage__pager">

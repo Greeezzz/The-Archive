@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import DecodeText from '../components/motion/DecodeText';
 import Reveal from '../components/motion/Reveal';
 import Tag from '../components/ui/Tag';
 import Button from '../components/ui/Button';
 import { DashRule, Frame, GhostText } from '../components/lines';
+import { playSnap, playClose, playTick } from '../lib/sfx';
 import './Projects.css';
 
 const deployedProjects = [
@@ -17,6 +19,7 @@ const deployedProjects = [
     color: '#F2DC13',
     sysRef: 'KASET_001',
     env: 'PROD_CLOUD',
+    previewImage: null,
   },
   {
     id: 'gacha-istri',
@@ -29,6 +32,7 @@ const deployedProjects = [
     color: '#F4B8CC',
     sysRef: 'GACHA_002',
     env: 'PROD_CLOUD',
+    previewImage: '/projects/gacha.webp',
   },
   {
     id: 'waifu-card',
@@ -41,8 +45,138 @@ const deployedProjects = [
     color: '#7091F0',
     sysRef: 'CARD_003',
     env: 'PROD_CLOUD',
+    previewImage: '/projects/turnbase.webp',
   },
 ];
+
+function KasetBlueprint() {
+  return (
+    <div className="pcard__blueprint" aria-hidden="true">
+      <div className="pcard__bp-tape">
+        <span className="pcard__bp-reel" />
+        <span className="pcard__bp-window">
+          <span className="pcard__bp-label">SIDE A // 60 MIN</span>
+        </span>
+        <span className="pcard__bp-reel" />
+      </div>
+      <span className="pcard__bp-meta">KASET_001 // DIGITAL AUDIO DECK</span>
+    </div>
+  );
+}
+
+function ProjectCard({ project: p }) {
+  const [liveMounted, setLiveMounted] = useState(false);
+  const [interactive, setInteractive] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  const toggleMount = () => {
+    if (liveMounted) {
+      playClose();
+      setLiveMounted(false);
+      setInteractive(false);
+    } else {
+      playSnap();
+      setLiveMounted(true);
+    }
+  };
+
+  const toggleInteract = () => {
+    playTick();
+    setInteractive((v) => !v);
+  };
+
+  return (
+    <article className="pcard">
+      <Frame className="pcard__frame" hoverable={false}>
+        <div
+          className="pcard__preview-wrap"
+          style={{ '--entry': p.color || 'var(--paper-3)' }}
+        >
+          {liveMounted ? (
+            <iframe
+              src={p.demo}
+              title={`${p.name} live preview`}
+              className={`pcard__preview${interactive ? ' pcard__preview--interactive' : ''}`}
+              loading="lazy"
+              sandbox="allow-scripts allow-same-origin"
+              tabIndex={interactive ? 0 : -1}
+            />
+          ) : p.previewImage && !imgError ? (
+            <img
+              src={p.previewImage}
+              alt={`${p.name} preview`}
+              className="pcard__shot"
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <KasetBlueprint />
+          )}
+
+          <div className="pcard__badge">
+            <Tag variant="signal">{liveMounted ? 'LIVE_SANDBOX' : p.env}</Tag>
+          </div>
+
+          <div className="pcard__preview-controls">
+            {liveMounted && (
+              <button
+                type="button"
+                className={`pcard__ctl-btn${interactive ? ' pcard__ctl-btn--active' : ''}`}
+                onClick={toggleInteract}
+                aria-pressed={interactive}
+              >
+                {interactive ? 'LOCK' : 'INTERACT'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="pcard__ctl-btn pcard__ctl-btn--primary"
+              onClick={toggleMount}
+            >
+              {liveMounted ? '■ UNMOUNT' : '▶ MOUNT LIVE'}
+            </button>
+          </div>
+        </div>
+
+        <div className="pcard__info">
+          <div className="pcard__meta-bar">
+            <span className="pcard__sysref">{p.sysRef}</span>
+            <div className="pcard__links">
+              <a
+                href={p.github}
+                target="_blank"
+                rel="noreferrer"
+                className="pcard__link"
+              >
+                GITHUB &#8599;
+              </a>
+              <a
+                href={p.demo}
+                target="_blank"
+                rel="noreferrer"
+                className="pcard__link"
+              >
+                LIVE_DEMO &#8599;
+              </a>
+            </div>
+          </div>
+
+          <h2 className="pcard__name">{p.name}</h2>
+          <p className="pcard__desc">{p.description}</p>
+
+          <div className="pcard__tech">
+            {p.tech.map((t) => (
+              <Tag key={t} variant="default">
+                {t}
+              </Tag>
+            ))}
+          </div>
+        </div>
+      </Frame>
+    </article>
+  );
+}
 
 const unreleasedProjects = [
   {
@@ -132,67 +266,7 @@ export default function Projects() {
           <div className="projects__grid">
             {deployedProjects.map((p, i) => (
               <Reveal key={p.id} delay={i * 0.1}>
-                <article className="pcard">
-                  <Frame className="pcard__frame" hoverable={false}>
-                    <a
-                      href={p.demo}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="pcard__preview-wrap"
-                      aria-label={`Buka live preview ${p.name}`}
-                    >
-                      <iframe
-                        src={p.demo}
-                        title={`${p.name} live preview`}
-                        className="pcard__preview"
-                        loading="lazy"
-                        sandbox="allow-scripts allow-same-origin"
-                        tabIndex={-1}
-                      />
-                      <div className="pcard__badge">
-                        <Tag variant="signal">{p.env}</Tag>
-                      </div>
-                      <span className="pcard__preview-hint" aria-hidden="true">
-                        LIVE_PREVIEW &#8599;
-                      </span>
-                    </a>
-
-                    <div className="pcard__info">
-                      <div className="pcard__meta-bar">
-                        <span className="pcard__sysref">{p.sysRef}</span>
-                        <div className="pcard__links">
-                          <a
-                            href={p.github}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="pcard__link"
-                          >
-                            GITHUB &#8599;
-                          </a>
-                          <a
-                            href={p.demo}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="pcard__link"
-                          >
-                            LIVE_DEMO &#8599;
-                          </a>
-                        </div>
-                      </div>
-
-                      <h2 className="pcard__name">{p.name}</h2>
-                      <p className="pcard__desc">{p.description}</p>
-
-                      <div className="pcard__tech">
-                        {p.tech.map((t) => (
-                          <Tag key={t} variant="default">
-                            {t}
-                          </Tag>
-                        ))}
-                      </div>
-                    </div>
-                  </Frame>
-                </article>
+                <ProjectCard project={p} />
               </Reveal>
             ))}
           </div>

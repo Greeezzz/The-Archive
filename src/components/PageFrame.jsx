@@ -1,14 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Crosshair } from './lines';
 import './PageFrame.css';
 
-export default function PageFrame() {
-  const [scrollY, setScrollY] = useState(0);
+export default function PageFrame({ onOpenCmd }) {
+  const scrollRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrollY(window.scrollY);
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      if (scrollRef.current) {
+        scrollRef.current.textContent = `SCROLL: ${Math.round(window.scrollY)}PX`;
+      }
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
@@ -26,14 +39,27 @@ export default function PageFrame() {
         </div>
       </aside>
 
-      <footer className="console-bottom-bar" aria-hidden="true">
+      <footer className="console-bottom-bar">
         <div className="console-bottom-bar__left">
           <span>© 2026 CHELO</span>
-          <span className="console-bottom-bar__sep">/</span>
+          <span className="console-bottom-bar__sep" aria-hidden="true">/</span>
           <span>SYS.ONLINE</span>
+          {onOpenCmd && (
+            <>
+              <span className="console-bottom-bar__sep console-bottom-bar__cmd-sep" aria-hidden="true">/</span>
+              <button
+                type="button"
+                className="console-bottom-bar__cmd"
+                onClick={onOpenCmd}
+                aria-label="Open terminal command palette"
+              >
+                CTRL+K // TERMINAL
+              </button>
+            </>
+          )}
         </div>
-        <div className="console-bottom-bar__right">
-          <span className="console-bottom-bar__scroll">SCROLL: {Math.round(scrollY)}PX</span>
+        <div className="console-bottom-bar__right" aria-hidden="true">
+          <span className="console-bottom-bar__scroll" ref={scrollRef}>SCROLL: 0PX</span>
           <span className="console-bottom-bar__cell">ARCHIVE STAGE v2.4</span>
         </div>
       </footer>

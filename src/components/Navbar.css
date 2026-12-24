@@ -129,12 +129,64 @@
   font-weight: 600;
 }
 
-/* ── Right rail: crosshair + glitch slivers ── */
+/* ── Right rail: CMD + SFX + crosshair + glitch slivers ── */
 .console-header__rail {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex: none;
+}
+
+.console-header__decor {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.console-header__cmd,
+.console-header__sfx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px dashed var(--hair-hi);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-micro) var(--ease-snap),
+    border-color var(--dur-micro) var(--ease-snap);
+}
+
+.console-header__cmd:hover,
+.console-header__cmd:focus-visible,
+.console-header__sfx:hover,
+.console-header__sfx:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--ink);
+  border-style: solid;
+}
+
+.console-header__sfx--on {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--ink);
+  border-style: solid;
+}
+
+.console-header__kbd {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  padding: 1px 4px;
+  background: var(--ink);
+  color: var(--paper);
+  letter-spacing: 0.08em;
 }
 
 .console-header__glitch {
@@ -286,6 +338,38 @@
   background: var(--signal);
   color: var(--signal-ink);
   padding: 2px 5px;
+}
+
+.console-menu__tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px dashed var(--hair);
+}
+
+.console-menu__tool {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px dashed var(--hair-hi);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.console-menu__tool--active {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-style: solid;
+  border-color: var(--ink);
 }
 
 /* ── Responsive ── */

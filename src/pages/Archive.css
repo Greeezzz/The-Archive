@@ -176,6 +176,128 @@
   font-size: 9px;
 }
 
+.archive__tools-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: nowrap;
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.archive__random-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  background: var(--paper-2);
+  border: 1px dashed var(--hair-hi);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color var(--dur-micro) var(--ease-snap);
+}
+
+.archive__random-btn:hover,
+.archive__random-btn:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+.archive__search-kbd {
+  flex: none;
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-dim);
+  border: 1px solid var(--hair);
+  background: var(--paper);
+}
+
+.archive__subcontrols {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--hair);
+}
+
+.archive__chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.archive__chip-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+  margin-right: 2px;
+}
+
+.archive__chip,
+.archive__jump-btn {
+  min-height: 28px;
+  padding: 0 9px;
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-micro) var(--ease-snap),
+    border-color var(--dur-micro) var(--ease-snap),
+    color var(--dur-micro) var(--ease-snap);
+}
+
+.archive__chip:hover,
+.archive__chip:focus-visible,
+.archive__jump-btn:hover,
+.archive__jump-btn:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.archive__chip--active {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--ink);
+}
+
+.archive__meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+
+.archive__jump {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.archive__chapter {
+  scroll-margin-top: 92px;
+}
+
 /* ── Terminal Search Input ── */
 .archive__search-box {
   position: relative;
@@ -376,6 +498,15 @@
   }
   .archive__grid--banner {
     grid-template-columns: 1fr;
+  }
+  .archive__tools-right {
+    width: 100%;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+  }
+  .archive__random-btn {
+    width: 100%;
+    justify-content: center;
   }
   .archive__search-box {
     width: 100%;

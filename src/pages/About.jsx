@@ -14,9 +14,12 @@ const socials = [
   { label: 'GitHub', href: 'https://github.com/Greeezzz', tag: 'GH' },
 ];
 
+const GITHUB_AVATAR = 'https://github.com/Greeezzz.png?size=600';
+
 export default function About() {
   const c = useCopy();
-  const [imgError, setImgError] = useState(false);
+  // 0 = live GitHub avatar, 1 = local backup, 2 = text fallback
+  const [imgStage, setImgStage] = useState(0);
 
   return (
     <div className="about-wrapper">
@@ -86,16 +89,16 @@ export default function About() {
             <Reveal delay={0.25}>
               <Frame className="about__photo-panel">
                 <div className="about__photo-wrap">
-                  {!imgError ? (
+                  {imgStage < 2 ? (
                     <img
-                      src="/profile/profile.jpg"
+                      src={imgStage === 0 ? GITHUB_AVATAR : '/profile/profile.jpg'}
                       alt="Chelo Arung Samudro"
                       className="about__photo"
                       width={736}
                       height={736}
                       loading="lazy"
                       decoding="async"
-                      onError={() => setImgError(true)}
+                      onError={() => setImgStage((s) => s + 1)}
                     />
                   ) : (
                     <div className="about__photo-fallback">

@@ -109,6 +109,21 @@ const endfield = {
       { label: 'OPERATORS', value: `${n} ACTIVE` },
       { label: 'CYCLE', value: '2025 – 2026' },
     ],
+    github: {
+      section: '// GITHUB_TELEMETRY',
+      live: 'SYNCED',
+      stale: 'CACHED',
+      loading: 'QUERYING GITHUB API…',
+      offline: 'SIGNAL_UNAVAILABLE // RATE_LIMITED',
+      refresh: 'REFRESH',
+      openProfile: 'GITHUB.COM/GREEEZZZ ↗',
+      metrics: { commits: 'COMMITS', repos: 'REPOS', stars: 'STARS', followers: 'FOLLOWERS' },
+      pulse: 'ACTIVITY_PULSE // 28D',
+      languages: 'TOP_LANGUAGES',
+      commitsTitle: 'RECENT_COMMITS',
+      reposTitle: 'ACTIVE_REPOS',
+      noCommits: 'No recent public commits cached.',
+    },
   },
 
   projects: {
@@ -153,10 +168,12 @@ const endfield = {
 
   stage: {
     top: (operator, num) => `${operator ? 'OPERATOR DOSSIER' : 'BANNER RECORD'} // ENTRY-${num}`,
-    fields: { entry: '//Entry', name: '//Name', color: '//Color', palette: '//Palette', source: '//Source', ratio: '//Ratio', creator: '//Creator' },
+    fields: { entry: '//Entry', name: '//Name', color: '//Color', palette: '//Palette', source: '//Source', ratio: '//Ratio', creator: '//Creator', instagram: '//Instagram' },
     transcript: '// TRANSCRIPT_LOG',
     share: 'COPY LINK',
     zoomHint: 'SCROLL / DBL-CLICK TO ZOOM',
+    igPost: 'VIEW POST ↗',
+    igProfile: '@CHELOKEBAB10K ↗',
     bottom: (operator) => `${operator ? 'OPERATOR_REGISTRY' : 'BANNER_SPEC'} // SEC-01`,
   },
 };
@@ -254,6 +271,21 @@ const palace = {
       { label: 'Portraits', value: `${n} hung` },
       { label: 'Seasons', value: '2025 – 2026' },
     ],
+    github: {
+      section: 'The Ledger of Works',
+      live: 'Live',
+      stale: 'Cached',
+      loading: 'Consulting the ledger…',
+      offline: 'The telegraph is silent',
+      refresh: 'Refresh',
+      openProfile: 'Visit GitHub ↗',
+      metrics: { commits: 'Commits', repos: 'Repositories', stars: 'Stars', followers: 'Followers' },
+      pulse: 'Recent Chronicle · 28 Days',
+      languages: 'Craft & Tongues',
+      commitsTitle: 'Latest Entries',
+      reposTitle: 'Active Folios',
+      noCommits: 'No recent public entries recorded.',
+    },
   },
 
   projects: {
@@ -298,10 +330,12 @@ const palace = {
 
   stage: {
     top: (operator, num) => `${operator ? 'Case file' : 'Poster plate'} · No. ${num}`,
-    fields: { entry: 'No.', name: 'Name', color: 'Hue', palette: 'Swatches', source: 'Plate', ratio: 'Ratio', creator: 'Maker' },
+    fields: { entry: 'No.', name: 'Name', color: 'Hue', palette: 'Swatches', source: 'Plate', ratio: 'Ratio', creator: 'Maker', instagram: 'Gallery' },
     transcript: 'Testimony',
     share: 'Share link',
     zoomHint: 'Scroll or double-click to inspect',
+    igPost: 'View Post ↗',
+    igProfile: '@chelokebab10k ↗',
     bottom: (operator) => `${operator ? 'The Ledger' : 'Poster specimens'} · Book I`,
   },
 };

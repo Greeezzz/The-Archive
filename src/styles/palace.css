@@ -1658,3 +1658,156 @@ html[data-theme='palace'] {
   background: rgba(12, 11, 18, 0.86);
   color: var(--signal);
 }
+
+/* ═════════════ GitHub telemetry panel (About / Curator) ═════════════ */
+[data-theme='palace'] .gh__label {
+  color: var(--signal);
+  letter-spacing: 0.2em;
+}
+
+[data-theme='palace'] .gh__badge,
+[data-theme='palace'] .gh__btn {
+  border-radius: 999px;
+  border: 1px solid var(--hair);
+  background: rgba(20, 18, 33, 0.78);
+  color: var(--ink-dim);
+}
+
+[data-theme='palace'] .gh__badge--live {
+  background: rgba(201, 169, 106, 0.16);
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .gh__btn:hover:not(:disabled),
+[data-theme='palace'] .gh__btn:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .gh__profile-link {
+  color: var(--signal);
+}
+
+[data-theme='palace'] .gh__profile-link:hover,
+[data-theme='palace'] .gh__profile-link:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+[data-theme='palace'] .gh__panel {
+  background:
+    radial-gradient(520px 260px at 88% 0%, rgba(91, 68, 214, 0.18), transparent 72%),
+    linear-gradient(180deg, var(--paper-2), #0e0c19);
+}
+
+[data-theme='palace'] .gh__metrics,
+[data-theme='palace'] .gh__insights {
+  border-bottom: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .gh__metric {
+  border-right: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .gh__metric-val {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--signal);
+}
+
+[data-theme='palace'] .gh__col:first-child {
+  border-right: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .gh__list,
+[data-theme='palace'] .gh__commit-item,
+[data-theme='palace'] .gh__repo-item {
+  border-color: var(--hair);
+  border-style: solid;
+}
+
+[data-theme='palace'] .gh__commit:hover,
+[data-theme='palace'] .gh__commit:focus-visible,
+[data-theme='palace'] .gh__repo:hover,
+[data-theme='palace'] .gh__repo:focus-visible {
+  background: rgba(201, 169, 106, 0.08);
+}
+
+[data-theme='palace'] .gh__cell {
+  background: rgba(20, 18, 33, 0.72);
+  border-color: var(--hair);
+}
+
+[data-theme='palace'] .gh__cell--l1 {
+  background: rgba(201, 169, 106, 0.24);
+  border-color: rgba(201, 169, 106, 0.42);
+}
+
+[data-theme='palace'] .gh__cell--l2 {
+  background: rgba(201, 169, 106, 0.62);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .gh__cell--l3 {
+  background: var(--ember);
+  border-color: var(--ember);
+}
+
+[data-theme='palace'] .gh__lang-bar {
+  background: rgba(12, 11, 18, 0.8);
+  border-color: var(--hair);
+}
+
+[data-theme='palace'] .gh__lang-seg--0 { background: var(--signal); }
+[data-theme='palace'] .gh__lang-seg--1 { background: var(--violet-hi); border-color: transparent; }
+[data-theme='palace'] .gh__lang-seg--2 { background: var(--ember); }
+[data-theme='palace'] .gh__lang-seg--3 { background: var(--silver); }
+[data-theme='palace'] .gh__lang-seg--4 { background: var(--paper-3); border-color: var(--hair); }
+
+[data-theme='palace'] .gh__sha {
+  border-radius: 999px;
+  background: rgba(201, 169, 106, 0.16);
+  border: 1px solid var(--hair-hi);
+  color: var(--signal);
+  padding: 1px 7px;
+}
+
+[data-theme='palace'] .gh__repo-tag,
+[data-theme='palace'] .gh__lang-pill {
+  border-radius: 999px;
+  background: rgba(12, 11, 18, 0.72);
+  border-color: var(--hair);
+}
+
+[data-theme='palace'] .gh__repo-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+[data-theme='palace'] .gh__loading,
+[data-theme='palace'] .gh__offline {
+  border: 1px solid var(--hair);
+  background: rgba(20, 18, 33, 0.72);
+}
+
+[data-theme='palace'] .gh__offline-code {
+  color: var(--ember);
+}
+
+@media (max-width: 900px) {
+  [data-theme='palace'] .gh__col:first-child {
+    border-right: none;
+    border-bottom: 1px solid var(--hair);
+  }
+}
+
+@media (max-width: 540px) {
+  [data-theme='palace'] .gh__metric:nth-child(1),
+  [data-theme='palace'] .gh__metric:nth-child(2) {
+    border-bottom: 1px solid var(--hair);
+  }
+}

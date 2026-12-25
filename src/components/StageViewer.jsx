@@ -480,6 +480,21 @@ export default function StageViewer({
                 <dt>{c.stage.fields.ratio}</dt>
                 <dd>{ratio}</dd>
               </div>
+              {isOperator && (
+                <div className="stage__field">
+                  <dt>{c.stage.fields.instagram}</dt>
+                  <dd>
+                    <a
+                      href={entry.instagram || 'https://www.instagram.com/chelokebab10k/'}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="stage__ext-link"
+                    >
+                      {entry.instagram ? c.stage.igPost : c.stage.igProfile}
+                    </a>
+                  </dd>
+                </div>
+              )}
               {!isOperator && entry.githubLink && (
                 <div className="stage__field">
                   <dt>{c.stage.fields.creator}</dt>

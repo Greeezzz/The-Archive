@@ -3,6 +3,7 @@ import characters from '../data/characters.json';
 import DecodeText from '../components/motion/DecodeText';
 import Reveal from '../components/motion/Reveal';
 import { DashRule, Frame, GhostText } from '../components/lines';
+import GithubActivity from '../components/GithubActivity';
 import { useCopy } from '../lib/copy';
 import './About.css';
 
@@ -119,6 +120,9 @@ export default function About() {
             </Reveal>
           </div>
         </section>
+
+        <DashRule className="about__rule" />
+        <GithubActivity />
       </div>
     </div>
   );

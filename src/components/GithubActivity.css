@@ -1,0 +1,443 @@
+/* GithubActivity.css — Creator page GitHub telemetry (DESIGN.md v2 tokens only) */
+
+.gh {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gh__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.gh__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gh__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.gh__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 7px;
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.gh__badge--live {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--ink);
+}
+
+.gh__dot {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+}
+
+.gh__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gh__btn {
+  min-height: 30px;
+  padding: 0 10px;
+  background: var(--paper-2);
+  border: 1px dashed var(--hair-hi);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color var(--dur-micro) var(--ease-snap);
+}
+
+.gh__btn:hover:not(:disabled),
+.gh__btn:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+.gh__btn:disabled {
+  color: var(--ink-mute);
+  cursor: wait;
+}
+
+.gh__profile-link {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gh__profile-link:hover,
+.gh__profile-link:focus-visible {
+  color: var(--ink);
+  background: var(--signal);
+  text-decoration: none;
+}
+
+/* Main framed panel */
+.gh__panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-2);
+}
+
+/* 4-column metric readout */
+.gh__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px dashed var(--hair);
+}
+
+.gh__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-right: 1px dashed var(--hair);
+}
+
+.gh__metric:last-child {
+  border-right: none;
+}
+
+.gh__metric-val {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.gh__metric-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+/* Pulse + Top Languages */
+.gh__insights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px 24px;
+  padding: 14px 16px;
+  border-bottom: 1px dashed var(--hair);
+}
+
+.gh__block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gh__sub-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.gh__pulse {
+  display: grid;
+  grid-template-columns: repeat(28, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.gh__cell {
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+}
+
+.gh__cell--l1 {
+  background: var(--paper-3);
+  border-color: var(--hair-hi);
+}
+
+.gh__cell--l2 {
+  background: var(--signal);
+  border-color: var(--ink);
+}
+
+.gh__cell--l3 {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.gh__lang-bar {
+  display: flex;
+  height: 10px;
+  gap: 2px;
+  background: var(--paper);
+  padding: 1px;
+  border: 1px solid var(--hair);
+}
+
+.gh__lang-seg {
+  display: block;
+  height: 100%;
+}
+
+.gh__lang-seg--0 { background: var(--ink); }
+.gh__lang-seg--1 { background: var(--signal); border: 1px solid var(--ink); }
+.gh__lang-seg--2 { background: var(--ink-2); }
+.gh__lang-seg--3 { background: var(--hair-hi); }
+.gh__lang-seg--4 { background: var(--paper-3); border: 1px solid var(--hair-hi); }
+
+.gh__lang-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.gh__lang-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.gh__lang-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+}
+
+/* Commits + Active Repos */
+.gh__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  min-width: 0;
+}
+
+.gh__col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.gh__col:first-child {
+  border-right: 1px dashed var(--hair);
+}
+
+.gh__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px dashed var(--hair);
+}
+
+.gh__commit-item,
+.gh__repo-item {
+  border-bottom: 1px dashed var(--hair);
+}
+
+.gh__commit,
+.gh__repo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 6px;
+  color: var(--ink);
+  transition: background-color var(--dur-micro) var(--ease-snap);
+}
+
+.gh__commit:hover,
+.gh__commit:focus-visible,
+.gh__repo:hover,
+.gh__repo:focus-visible {
+  background: var(--paper);
+}
+
+.gh__commit-top,
+.gh__repo-head,
+.gh__repo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gh__commit-top {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.gh__sha {
+  padding: 1px 5px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.gh__repo-tag,
+.gh__lang-pill {
+  padding: 1px 5px;
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.gh__time {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.gh__msg {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gh__repo-name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gh__repo-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-dim);
+  flex: none;
+}
+
+.gh__empty {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+
+.gh__loading,
+.gh__offline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 20px;
+  background: var(--paper-2);
+  border: 1px dashed var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.gh__offline-code {
+  color: var(--alert);
+}
+
+.gh__offline-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .gh__insights,
+  .gh__body {
+    grid-template-columns: 1fr;
+  }
+
+  .gh__col:first-child {
+    border-right: none;
+    border-bottom: 1px dashed var(--hair);
+  }
+}
+
+@media (max-width: 540px) {
+  .gh__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gh__metric:nth-child(2) {
+    border-right: none;
+  }
+
+  .gh__metric:nth-child(1),
+  .gh__metric:nth-child(2) {
+    border-bottom: 1px dashed var(--hair);
+  }
+
+  .gh__pulse {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+  }
+}

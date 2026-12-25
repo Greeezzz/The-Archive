@@ -6,12 +6,14 @@ import characters from '../data/characters.json';
 import banners from '../data/banners.json';
 import { useSfx, playTick, playSnap, playClose } from '../lib/sfx';
 import { useTheme, setTheme, THEME_LABELS } from '../lib/theme';
+import { useCopy } from '../lib/copy';
 import { dur, ease } from '../lib/motion';
 import './CommandPalette.css';
 
 export default function CommandPalette({ open, onClose }) {
   const navigate = useNavigate();
   const theme = useTheme();
+  const copy = useCopy();
   const { sfxEnabled, toggleSfx } = useSfx();
   const shouldReduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
@@ -49,85 +51,86 @@ export default function CommandPalette({ open, onClose }) {
   );
 
   const allItems = useMemo(() => {
+    const nextTheme = theme === 'palace' ? 'endfield' : 'palace';
     const actions = [
       {
         id: 'act-random',
-        group: 'ACTIONS',
+        group: copy.cmd.groups.actions,
         code: 'RND',
-        title: 'RANDOM DOSSIER',
-        sub: 'Jump to a random operator file',
+        title: copy.cmd.actions.randomTitle,
+        sub: copy.cmd.actions.randomSub,
         search: 'random shuffle acak dossier operator',
         action: 'random',
       },
       {
         id: 'act-sfx',
-        group: 'ACTIONS',
+        group: copy.cmd.groups.actions,
         code: sfxEnabled ? 'ON' : 'OFF',
-        title: `TOGGLE TERMINAL SFX [${sfxEnabled ? 'ON' : 'OFF'}]`,
-        sub: 'Synthesized Web Audio interface clicks',
-        search: 'sfx sound audio mute unmute suara',
+        title: copy.cmd.actions.sfxTitle(sfxEnabled),
+        sub: copy.cmd.actions.sfxSub,
+        search: 'sfx sound audio mute unmute suara chimes',
         action: 'sfx',
       },
       {
         id: 'act-theme',
-        group: 'ACTIONS',
+        group: copy.cmd.groups.actions,
         code: 'UI',
-        title: `SWITCH STYLE → ${THEME_LABELS[theme === 'palace' ? 'endfield' : 'palace'].toUpperCase()}`,
-        sub: `Current style: ${THEME_LABELS[theme]}`,
+        title: copy.cmd.actions.themeTitle(THEME_LABELS[nextTheme]),
+        sub: copy.cmd.actions.themeSub(THEME_LABELS[theme]),
         search: 'theme style palace endfield dark light ganti tema',
         action: 'theme',
       },
       {
         id: 'nav-home',
-        group: 'ROUTES',
+        group: copy.cmd.groups.routes,
         code: 'SEC-00',
-        title: 'HOME // POSTER',
-        sub: 'Overview & featured dossier',
-        search: 'home overview poster index',
+        title: `Home · ${copy.nav.home}`,
+        sub: copy.home.kicker,
+        search: 'home overview poster index foyer',
         to: '/',
       },
       {
         id: 'nav-archive',
-        group: 'ROUTES',
+        group: copy.cmd.groups.routes,
         code: 'SEC-01',
-        title: 'ARCHIVE // OPERATORS',
-        sub: `${characters.length} character dossiers`,
-        search: 'archive operators characters gallery',
+        title: `Archive · ${copy.nav.archive}`,
+        sub: `${characters.length} dossiers`,
+        search: 'archive operators characters gallery case files portraits',
         to: '/archive',
       },
       {
         id: 'nav-banners',
-        group: 'ROUTES',
+        group: copy.cmd.groups.routes,
         code: 'SEC-01B',
-        title: 'ARCHIVE // BANNERS',
-        sub: `${banners.length} banner records`,
-        search: 'archive banners graphics',
+        title: `Archive · ${copy.archive.tabs[1]}`,
+        sub: `${banners.length} records`,
+        search: 'archive banners graphics posters',
         to: '/archive?tab=banner',
       },
       {
         id: 'nav-projects',
-        group: 'ROUTES',
+        group: copy.cmd.groups.routes,
         code: 'SEC-02',
-        title: 'PROJECTS // DEPLOYS',
-        sub: 'Deployed apps & internal archive',
-        search: 'projects deploys apps code kaset gacha neera',
+        title: `Projects · ${copy.nav.projects}`,
+        sub: copy.projects.eyebrow,
+        search: 'projects deploys apps code kaset gacha neera eri mota workshop',
         to: '/projects',
       },
       {
         id: 'nav-about',
-        group: 'ROUTES',
+        group: copy.cmd.groups.routes,
         code: 'SEC-03',
-        title: 'ABOUT // PERSONNEL',
-        sub: 'Creator dossier & links',
-        search: 'about creator chelo profile socials',
+        title: `About · ${copy.nav.about}`,
+        sub: copy.about.eyebrow,
+        search: 'about creator chelo profile socials curator',
         to: '/about',
       },
     ];
 
     const charItems = characters.map((c) => ({
       id: `char-${c.number}`,
-      group: 'OPERATORS',
-      code: `ENTRY-${c.number}`,
+      group: copy.cmd.groups.operators,
+      code: copy.card.entry(c.number),
       title: c.name,
       sub: c.quote,
       color: c.color,
@@ -137,8 +140,8 @@ export default function CommandPalette({ open, onClose }) {
 
     const bannerItems = banners.map((b) => ({
       id: `banner-${b.id}`,
-      group: 'BANNERS',
-      code: `BNR-${String(b.id).padStart(3, '0')}`,
+      group: copy.cmd.groups.banners,
+      code: copy.card.banner(String(b.id).padStart(3, '0')),
       title: b.title,
       sub: b.description,
       color: b.color,
@@ -147,7 +150,7 @@ export default function CommandPalette({ open, onClose }) {
     }));
 
     return [...actions, ...charItems, ...bannerItems];
-  }, [sfxEnabled, theme]);
+  }, [sfxEnabled, theme, copy]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -254,7 +257,7 @@ export default function CommandPalette({ open, onClose }) {
             <span className="cmd__h cmd__h--br" aria-hidden="true" />
 
             <div className="cmd__header">
-              <span className="cmd__title">TERMINAL // COMMAND_PALETTE</span>
+              <span className="cmd__title">{copy.cmd.title}</span>
               <button
                 type="button"
                 className="cmd__close"
@@ -273,7 +276,7 @@ export default function CommandPalette({ open, onClose }) {
                 name="cmd-search"
                 type="text"
                 className="cmd__input"
-                placeholder="TYPE ROUTE, ENTRY NUMBER (007), OR OPERATOR NAME..."
+                placeholder={copy.cmd.placeholder}
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -300,8 +303,8 @@ export default function CommandPalette({ open, onClose }) {
             <div className="cmd__list" ref={listRef} role="listbox" aria-label="Results">
               {filtered.length === 0 ? (
                 <div className="cmd__empty">
-                  <span className="cmd__empty-code">SIGNAL_LOST // 0 MATCHES</span>
-                  <span>No routes or dossiers match &ldquo;{query}&rdquo;</span>
+                  <span className="cmd__empty-code">{copy.cmd.emptyCode}</span>
+                  <span>{copy.cmd.emptyText(query)}</span>
                 </div>
               ) : (
                 filtered.map((item, idx) => {
@@ -311,7 +314,7 @@ export default function CommandPalette({ open, onClose }) {
                     <div key={item.id}>
                       {showGroup && (
                         <div className="cmd__group" aria-hidden="true">
-                          // {item.group}
+                          {theme === 'palace' ? item.group : `// ${item.group}`}
                         </div>
                       )}
                       <button
@@ -356,8 +359,8 @@ export default function CommandPalette({ open, onClose }) {
             </div>
 
             <div className="cmd__footer">
-              <span>[↑↓] NAVIGATE · [↵] EXECUTE · [ESC] ABORT</span>
-              <span>{filtered.length} / {allItems.length} RECORDS</span>
+              <span>{copy.cmd.footer}</span>
+              <span>{copy.cmd.records(filtered.length, allItems.length)}</span>
             </div>
           </motion.div>
         </motion.div>

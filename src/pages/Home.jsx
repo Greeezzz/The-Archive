@@ -145,7 +145,7 @@ export default function Home() {
         </div>
       )}
 
-      <main className="home">
+      <div className="home">
         {/* ── Poster hero ── */}
         <section className="poster">
           <MicroTextBand
@@ -293,7 +293,7 @@ export default function Home() {
             <span>{c.home.status[2]}</span>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

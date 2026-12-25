@@ -19,7 +19,7 @@ export default function About() {
 
   return (
     <div className="about-wrapper">
-      <main className="about">
+      <div className="about">
         {/* ── Console header ── */}
         <header className="about__header">
           <div className="about__top-meta">
@@ -119,7 +119,7 @@ export default function About() {
             </Reveal>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

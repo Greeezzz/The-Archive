@@ -373,6 +373,33 @@
 }
 
 /* ── Responsive ── */
+@media (max-width: 1240px) {
+  .console-header {
+    gap: 14px;
+  }
+
+  .console-tab {
+    padding-left: 14px;
+  }
+
+  .console-tab__body {
+    padding-right: 12px;
+  }
+
+  .console-header__rail-deco,
+  .console-header__glitch,
+  .console-header__decor {
+    display: none;
+  }
+}
+
+@media (max-width: 1060px) {
+  .console-header__kbd,
+  .theme-switch__label {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .console-tabs {
     display: none;

@@ -139,7 +139,7 @@ export default function Navbar({ onOpenCmd }) {
         </div>
 
         <div className="console-menu__tools">
-          <span className="console-menu__label" aria-hidden="true">// TERMINAL</span>
+          <span className="console-menu__label" aria-hidden="true">{c.frame.toolsHeading}</span>
           <button
             type="button"
             className="console-menu__tool"
@@ -148,7 +148,7 @@ export default function Navbar({ onOpenCmd }) {
               onOpenCmd?.();
             }}
           >
-            <span>&gt;_ COMMAND PALETTE</span>
+            <span>{c.frame.cmdMenu}</span>
             <span>↗</span>
           </button>
           <button
@@ -157,7 +157,7 @@ export default function Navbar({ onOpenCmd }) {
             onClick={toggleSfx}
             aria-pressed={sfxEnabled}
           >
-            <span>TERMINAL SFX</span>
+            <span>{c.frame.sfxMenu}</span>
             <span>{sfxEnabled ? 'ON' : 'OFF'}</span>
           </button>
         </div>

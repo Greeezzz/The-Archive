@@ -9,7 +9,7 @@ export default function NotFound() {
   const c = useCopy();
   return (
     <div className="notfound-wrapper">
-      <main className="notfound">
+      <div className="notfound">
         <MicroTextBand
           text={c.notFound.bandTop}
           repeat={9}
@@ -53,7 +53,7 @@ export default function NotFound() {
           className="notfound__band notfound__band--bottom"
           reverse
         />
-      </main>
+      </div>
     </div>
   );
 }

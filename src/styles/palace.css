@@ -1336,3 +1336,325 @@ html[data-theme='palace'] {
   line-height: 1.3;
   color: var(--ink-2);
 }
+
+/* ═════════════ PR #6 controls parity (CMD, SFX, Palette, Filters, Stage, Projects) ═════════════ */
+
+/* Header & bottom-bar utility pills */
+[data-theme='palace'] .console-header__cmd,
+[data-theme='palace'] .console-header__sfx,
+[data-theme='palace'] .console-bottom-bar__cmd {
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgba(10, 9, 16, 0.72);
+  color: var(--ink-2);
+  letter-spacing: 0.1em;
+}
+
+[data-theme='palace'] .console-header__cmd:hover,
+[data-theme='palace'] .console-header__cmd:focus-visible,
+[data-theme='palace'] .console-header__sfx:hover,
+[data-theme='palace'] .console-header__sfx:focus-visible,
+[data-theme='palace'] .console-bottom-bar__cmd:hover,
+[data-theme='palace'] .console-bottom-bar__cmd:focus-visible {
+  background: rgba(201, 169, 106, 0.16);
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .console-header__sfx--on {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .console-header__kbd {
+  background: rgba(201, 169, 106, 0.14);
+  color: var(--signal);
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+[data-theme='palace'] .console-menu__tools {
+  border-top: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .console-menu__tool {
+  border: 1px solid var(--hair);
+  background: rgba(20, 18, 33, 0.72);
+  color: var(--ink);
+  letter-spacing: 0.12em;
+}
+
+[data-theme='palace'] .console-menu__tool--active {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal);
+}
+
+/* Command Palette → Grand Index */
+[data-theme='palace'] .cmd {
+  background: rgba(4, 3, 8, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+[data-theme='palace'] .cmd__panel {
+  border: 1px solid var(--hair-hi);
+  background:
+    radial-gradient(460px 260px at 85% 0%, rgba(91, 68, 214, 0.22), transparent 72%),
+    var(--paper);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+}
+
+[data-theme='palace'] .cmd__h {
+  background: var(--paper);
+  border: 1px solid var(--signal);
+  transform: rotate(45deg);
+}
+
+[data-theme='palace'] .cmd__header,
+[data-theme='palace'] .cmd__footer {
+  background: rgba(20, 18, 33, 0.85);
+  border-color: var(--hair);
+  border-style: solid;
+}
+
+[data-theme='palace'] .cmd__title,
+[data-theme='palace'] .cmd__group {
+  color: var(--signal);
+  letter-spacing: 0.16em;
+}
+
+[data-theme='palace'] .cmd__close {
+  border-radius: 999px;
+  border-color: var(--hair-hi);
+  background: rgba(10, 9, 16, 0.7);
+  color: var(--ink);
+  padding: 3px 10px;
+}
+
+[data-theme='palace'] .cmd__close:hover,
+[data-theme='palace'] .cmd__close:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .cmd__input-row {
+  border-bottom-color: var(--hair);
+}
+
+[data-theme='palace'] .cmd__prompt {
+  color: var(--signal);
+}
+
+[data-theme='palace'] .cmd__input {
+  font-family: var(--font-body);
+  letter-spacing: 0.02em;
+  caret-color: var(--signal);
+}
+
+[data-theme='palace'] .cmd__input:focus-visible {
+  outline: none;
+}
+
+[data-theme='palace'] .cmd__item {
+  border-left-width: 2px;
+}
+
+[data-theme='palace'] .cmd__item--active {
+  background: rgba(201, 169, 106, 0.15);
+  color: var(--ink);
+  border-left-color: var(--signal);
+}
+
+[data-theme='palace'] .cmd__item-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+[data-theme='palace'] .cmd__item--active .cmd__item-title {
+  color: var(--signal);
+}
+
+[data-theme='palace'] .cmd__item--active .cmd__item-sub {
+  color: var(--ink-2);
+}
+
+[data-theme='palace'] .cmd__code {
+  border-radius: 999px;
+  background: rgba(20, 18, 33, 0.85);
+  border-color: var(--hair);
+  color: var(--ink-dim);
+}
+
+[data-theme='palace'] .cmd__item--active .cmd__code {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .cmd__item--active .cmd__code-dim,
+[data-theme='palace'] .cmd__item--active .cmd__enter {
+  color: var(--signal);
+}
+
+[data-theme='palace'] .cmd__swatch {
+  border-color: var(--hair-hi);
+  transform: rotate(45deg);
+  width: 12px;
+  height: 12px;
+  margin-inline: 2px;
+}
+
+[data-theme='palace'] .cmd__empty-code {
+  color: var(--ember);
+}
+
+/* Archive filter / sort / random / quick-jump pills */
+[data-theme='palace'] .archive__subcontrols {
+  border-bottom: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .archive__random-btn,
+[data-theme='palace'] .archive__chip,
+[data-theme='palace'] .archive__jump-btn {
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgba(20, 18, 33, 0.72);
+  color: var(--ink-2);
+  letter-spacing: 0.1em;
+}
+
+[data-theme='palace'] .archive__random-btn:hover,
+[data-theme='palace'] .archive__random-btn:focus-visible,
+[data-theme='palace'] .archive__chip:hover,
+[data-theme='palace'] .archive__chip:focus-visible,
+[data-theme='palace'] .archive__jump-btn:hover,
+[data-theme='palace'] .archive__jump-btn:focus-visible {
+  border-color: var(--signal);
+  color: var(--signal);
+  background: rgba(201, 169, 106, 0.12);
+}
+
+[data-theme='palace'] .archive__chip--active {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .archive__search-kbd {
+  border-radius: 999px;
+  border-color: var(--hair);
+  background: transparent;
+  color: var(--signal);
+}
+
+/* StageViewer solid gilt rules & rounded action pills */
+[data-theme='palace'] .stage__panel {
+  border: 1px solid var(--hair-hi);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme='palace'] .stage__meta {
+  border-right: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .stage__strip {
+  border-top: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .stage__bottom {
+  border-top: 1px solid var(--hair);
+}
+
+[data-theme='palace'] .stage__share-btn,
+[data-theme='palace'] .stage__toast,
+[data-theme='palace'] .stage__hint-badge {
+  border-radius: 999px;
+  border-style: solid;
+  border-color: var(--hair-hi);
+}
+
+[data-theme='palace'] .stage__share-btn {
+  background: rgba(20, 18, 33, 0.78);
+  color: var(--ink);
+  padding: 0 12px;
+}
+
+[data-theme='palace'] .stage__share-btn:hover,
+[data-theme='palace'] .stage__share-btn:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .stage__hint-badge {
+  background: rgba(12, 11, 18, 0.86);
+  color: var(--ink-dim);
+  padding: 2px 9px;
+}
+
+[data-theme='palace'] .stage__ext-link {
+  color: var(--signal);
+}
+
+[data-theme='palace'] .stage__ext-link:hover,
+[data-theme='palace'] .stage__ext-link:focus-visible {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+@media (max-width: 900px) {
+  [data-theme='palace'] .stage__meta {
+    border-right: none;
+    border-bottom: 1px solid var(--hair);
+  }
+}
+
+/* Projects live sandbox controls & schematic blueprints */
+[data-theme='palace'] .pcard__ctl-btn {
+  border-radius: 999px;
+  border: 1px solid var(--hair-hi);
+  background: rgba(12, 11, 18, 0.86);
+  color: var(--ink);
+  padding: 5px 11px;
+  letter-spacing: 0.1em;
+}
+
+[data-theme='palace'] .pcard__ctl-btn:hover,
+[data-theme='palace'] .pcard__ctl-btn:focus-visible,
+[data-theme='palace'] .pcard__ctl-btn--active {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .pcard__ctl-btn--primary {
+  background: rgba(201, 169, 106, 0.16);
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
+[data-theme='palace'] .pcard__bp-tape,
+[data-theme='palace'] .pcard__bp-eri {
+  border-color: var(--hair-hi);
+  background: rgba(20, 18, 33, 0.9);
+}
+
+[data-theme='palace'] .pcard__bp-window,
+[data-theme='palace'] .pcard__bp-eri-stream {
+  border-style: solid;
+  border-color: var(--hair);
+  background: rgba(12, 11, 18, 0.72);
+}
+
+[data-theme='palace'] .pcard__bp-meta {
+  border-color: var(--hair);
+  background: rgba(12, 11, 18, 0.86);
+  color: var(--signal);
+}

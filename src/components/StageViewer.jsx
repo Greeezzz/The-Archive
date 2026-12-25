@@ -72,6 +72,7 @@ export default function StageViewer({
   const artRef = useRef(null);
   const stripRef = useRef(null);
   const dragRef = useRef(null);
+  const touchRef = useRef(null);
   const closeRef = useRef(null);
   const toastTimerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
@@ -206,6 +207,17 @@ export default function StageViewer({
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
+  // Preload adjacent entries so paging or swiping renders with zero flash.
+  useEffect(() => {
+    const neighbors = [entries[index - 1], entries[index + 1]].filter(Boolean);
+    neighbors.forEach((item) => {
+      if (!item.image) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = item.image;
+    });
+  }, [index, entries]);
+
   // Keep the active thumbnail centred without touching focus.
   useEffect(() => {
     const strip = stripRef.current;
@@ -303,6 +315,28 @@ export default function StageViewer({
     if (!dragRef.current) return;
     dragRef.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
+  };
+
+  // Single-finger horizontal swipe navigates entries when not zoomed.
+  const onTouchStart = (e) => {
+    if (zoomed || e.touches.length !== 1) {
+      touchRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    touchRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const onTouchEnd = (e) => {
+    const start = touchRef.current;
+    touchRef.current = null;
+    if (!start || zoomed || e.changedTouches.length !== 1) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+    if (dx < 0) handleNext();
+    else handlePrev();
   };
 
   const dims = meta ? `${meta.w} × ${meta.h} PX` : imgError ? 'UNAVAILABLE' : 'READING…';
@@ -479,6 +513,8 @@ export default function StageViewer({
                 onPointerMove={onPointerMove}
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
+                onTouchStart={onTouchStart}
+                onTouchEnd={onTouchEnd}
               >
                 <ScanLine key={scanKey} active={!shouldReduceMotion} />
                 {!imgError ? (

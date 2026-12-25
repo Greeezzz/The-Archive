@@ -33,6 +33,28 @@ const endfield = {
     scroll: (y) => `SCROLL: ${y}PX`,
     cell: 'ARCHIVE STAGE v2.4',
     menu: '// NAVIGATION',
+    cmdBtn: 'CTRL+K // TERMINAL',
+    toolsHeading: '// TERMINAL',
+    cmdMenu: '>_ COMMAND PALETTE',
+    sfxMenu: 'TERMINAL SFX',
+  },
+
+  cmd: {
+    title: 'TERMINAL // COMMAND_PALETTE',
+    placeholder: 'TYPE ROUTE, ENTRY NUMBER (007), OR OPERATOR NAME...',
+    groups: { actions: 'ACTIONS', routes: 'ROUTES', operators: 'OPERATORS', banners: 'BANNERS' },
+    emptyCode: 'SIGNAL_LOST // 0 MATCHES',
+    emptyText: (q) => `No routes or dossiers match "${q}"`,
+    footer: '[↑↓] NAVIGATE · [↵] EXECUTE · [ESC] ABORT',
+    records: (shown, total) => `${shown} / ${total} RECORDS`,
+    actions: {
+      randomTitle: 'RANDOM DOSSIER',
+      randomSub: 'Jump to a random operator file',
+      sfxTitle: (on) => `TOGGLE TERMINAL SFX [${on ? 'ON' : 'OFF'}]`,
+      sfxSub: 'Synthesized Web Audio interface clicks',
+      themeTitle: (next) => `SWITCH STYLE → ${next.toUpperCase()}`,
+      themeSub: (cur) => `Current style: ${cur}`,
+    },
   },
 
   home: {
@@ -157,6 +179,28 @@ const palace = {
     scroll: (y) => `Folio ${Math.floor(y / 700) + 1}`,
     cell: 'Vol. I · Late Edition',
     menu: 'The Directory',
+    cmdBtn: 'Ctrl+K · Index',
+    toolsHeading: 'Instruments',
+    cmdMenu: 'The Index',
+    sfxMenu: 'Chimes',
+  },
+
+  cmd: {
+    title: 'The Grand Index',
+    placeholder: 'Search rooms, case numbers, or portraits…',
+    groups: { actions: 'Curiosities', routes: 'Rooms', operators: 'Case Files', banners: 'Posters' },
+    emptyCode: 'Nothing in the index',
+    emptyText: (q) => `No room or case file matches “${q}”`,
+    footer: '↑↓ Browse · ↵ Open · Esc Close',
+    records: (shown, total) => `${shown} of ${total} entries`,
+    actions: {
+      randomTitle: 'Draw a Random File',
+      randomSub: 'Open a portrait chosen by chance',
+      sfxTitle: (on) => `Interface Chimes · ${on ? 'On' : 'Off'}`,
+      sfxSub: 'Subtle synthesized audio cues',
+      themeTitle: (next) => `Switch Style · ${next}`,
+      themeSub: (cur) => `Currently viewing ${cur}`,
+    },
   },
 
   home: {

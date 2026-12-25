@@ -195,7 +195,7 @@ export default function Archive() {
 
   return (
     <div className="archive-wrapper">
-      <main className="archive">
+      <div className="archive">
         {/* Console Header */}
         <header className="archive__header">
           <div className="archive__top-meta">
@@ -482,7 +482,7 @@ export default function Archive() {
             />
           )}
         </AnimatePresence>
-      </main>
+      </div>
     </div>
   );
 }

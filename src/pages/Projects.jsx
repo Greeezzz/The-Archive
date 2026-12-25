@@ -252,7 +252,7 @@ export default function Projects() {
   const c = useCopy();
   return (
     <div className="projects-wrapper">
-      <main className="projects">
+      <div className="projects">
         {/* ── Console header ── */}
         <header className="projects__header">
           <div className="projects__top-meta">
@@ -351,7 +351,7 @@ export default function Projects() {
             ))}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

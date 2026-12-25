@@ -63,7 +63,7 @@ export default function PageFrame({ onOpenCmd }) {
                 onClick={onOpenCmd}
                 aria-label="Open terminal command palette"
               >
-                CTRL+K // TERMINAL
+                {c.frame.cmdBtn}
               </button>
             </>
           )}

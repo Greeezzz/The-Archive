@@ -328,5 +328,14 @@
     "color": "#D3DF21",
     "category": "archive",
     "instagram": "https://www.instagram.com/p/DhkHbBAmIDl/"
+  },
+  {
+    "id": 37,
+    "number": "037",
+    "name": "Red Rose",
+    "quote": "The curtain falls; thus have I come to thee. Long parted, how brief shall our meeting be?",
+    "image": "/characters/archive_37.webp",
+    "color": "#9E1B24",
+    "category": "archive"
   }
 ]
